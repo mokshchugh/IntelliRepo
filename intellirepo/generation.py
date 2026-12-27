@@ -152,7 +152,8 @@ def answer(database: Database, result: Retrieval, question: str, generator: Gene
         payload = {"question": question, "view": result.view, "ancestry": result.ancestry,
                    "revisions": [{"side": rev.label, "reference": rev.requested, "commit": rev.commit}
                                  for rev in result.revisions], "tags": result.tags, "limits": result.limits,
-                   "evidence": [asdict(item) for item in result.evidence]}
+                   "evidence": [{key: value for key, value in asdict(item).items() if key != "channel_ranks"}
+                                for item in result.evidence]}
         model, draft = generator.generate(SYSTEM_PROMPT, payload)
         claims = _claims(database, result, draft)
     except GenerationError as error:

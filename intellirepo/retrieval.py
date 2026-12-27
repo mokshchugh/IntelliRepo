@@ -1,59 +1,20 @@
 """Scope evidence to a published Git snapshot before lexical ranking."""
 
 from collections import Counter
-from dataclasses import dataclass, replace
+from dataclasses import asdict, replace
+import hashlib
+import json
 import re
+from time import monotonic
 from urllib.parse import quote_from_bytes
 
 from .database import Database
+from .evidence import Evidence, Retrieval, Revision, change_description, display_path as _path
 from .ingestion import IndexingError, registration
 from .parsing import exact_terms, lines
-
-
-@dataclass(frozen=True)
-class Revision:
-    label: str
-    requested: str
-    commit: str
-    history: tuple[str, ...]
-
-
-@dataclass(frozen=True)
-class Evidence:
-    id: str
-    kind: str
-    side: str
-    commit: str
-    path: str
-    path_key: str
-    contents: str
-    origins: tuple[str, ...]
-    rank: int | None = None
-    start: int | None = None
-    end: int | None = None
-    parent: str | None = None
-    parent_number: int | None = None
-    change_id: int | None = None
-    hunk: int | None = None
-    old_start: int | None = None
-    old_count: int | None = None
-    new_start: int | None = None
-    new_count: int | None = None
-    old_path: str | None = None
-    new_path: str | None = None
-    status: str | None = None
-
-
-@dataclass(frozen=True)
-class Retrieval:
-    repository: str
-    snapshot: int
-    view: str
-    ancestry: str
-    revisions: tuple[Revision, ...]
-    tags: dict
-    limits: tuple[str, ...]
-    evidence: tuple[Evidence, ...]
+from .ranking import SearchScope, candidate_trace, rank_side
+from .retrieval_config import CANDIDATE_LIMIT, RANKING_VERSION, RRF_CONSTANT, STRATEGIES, Models, vector_literals
+from .retrieval_index import find_index
 
 
 def _walk(start: str, parents: dict, permitted: set[str], *, first_parent: bool = False) -> tuple[str, ...]:
@@ -95,17 +56,6 @@ def _resolve(requested: str, refs: dict, parents: dict, members: dict) -> tuple[
             commit = edges[number - 1]
         return commit, permitted
     raise IndexingError(f"Revision {requested!r} is unavailable in the published repository scope")
-
-
-def _path(path: bytes | None) -> str | None:
-    return path.decode("utf-8", errors="backslashreplace") if path is not None else None
-
-
-def change_description(row: dict) -> str:
-    uncertainty = " (uncertain rename candidate)" if row["uncertain_rename"] else ""
-    old_path = _path(row["old_path"]) or "(absent)"
-    new_path = _path(row["new_path"]) or "(absent)"
-    return f"{row['status']} {old_path} → {new_path}{uncertainty}"
 
 
 def _lexical(connection, snapshot: int, side: str, commits: tuple[str, ...], question: str, limit: int):
@@ -207,7 +157,12 @@ def _change_context(connection, snapshot, scope: set[str], changes: tuple[str, .
 
 
 def retrieve(database: Database, name: str, question: str, revision: str, *, view: str = "snapshot",
-             other: str | None = None, ancestry: str = "reachable", snapshot: int | None = None) -> Retrieval:
+             other: str | None = None, ancestry: str = "reachable", snapshot: int | None = None,
+             strategy: str = "R0", models: Models | None = None) -> Retrieval:
+    started = monotonic()
+    configuration = STRATEGIES.get(strategy)
+    if configuration is None:
+        raise IndexingError("Choose a retrieval configuration from R0 through R5")
     if not 1 <= len(question.strip()) <= 4000:
         raise IndexingError("Provide a question of 1–4000 characters")
     if view not in {"snapshot", "history", "comparison"} or (view == "comparison") != (other is not None):
@@ -237,17 +192,12 @@ def retrieve(database: Database, name: str, question: str, revision: str, *, vie
         requests = [("before", revision), ("after", other)] if other is not None else [("target", revision)]
         revisions = []
         limits = []
-        matches = []
         for label, requested in requests:
             commit, permitted = _resolve(requested, refs, parents, members)
             history = _walk(commit, parents, permitted, first_parent=ancestry == "first-parent")
             revisions.append(Revision(label, requested, commit, history if view != "snapshot" else (commit,)))
-            query_commits = history if view == "history" else (commit,)
-            matches.append(_lexical(connection, snapshot, label, query_commits, question, 8))
             if view != "snapshot" and any(edge not in permitted for oid in history for edge in parents[oid]):
                 limits.append(f"The indexed history for {label} ends at a shallow or capped parent boundary.")
-            if not matches[-1]:
-                limits.append(f"No lexical matches for {label} in the selected scope.")
 
         scope = {oid for item in revisions for oid in item.history}
         coverage = stored["coverage"].get("by_commit", {})
@@ -258,25 +208,88 @@ def retrieve(database: Database, name: str, question: str, revision: str, *, vie
             summary = ", ".join(f"{count} {reason.replace('_', ' ')}" for reason, count in sorted(counts.items()))
             limits.append(f"Indexed coverage in this scope includes {summary}.")
         tags = {name: row["oid"] for name, row in refs.items() if name.startswith("refs/tags/") and row["oid"] in scope}
-        context = []
+        changes = ()
         if view == "history":
-            context = _change_context(connection, snapshot, scope, revisions[0].history, matches[0])
+            changes = revisions[0].history
         elif view == "comparison":
             before, after = revisions
             differing = set(before.history) ^ set(after.history)
             changes = tuple(oid for oid in (*after.history, *before.history) if oid in differing)
-            context = _change_context(connection, snapshot, scope, changes, matches[0] + matches[1])
+
+        index = None
+        vector = None
+        embedding_ms = None
+        reranker = None
+        if strategy != "R0":
+            models = models if models is not None else Models.from_environment()
+            if models.embedder is None:
+                raise IndexingError("Configure a local embedding model to use R1–R5")
+            if configuration.rerank and models.reranker is None:
+                raise IndexingError("Configure a local cross-encoder to use R4 or R5")
+            index = find_index(connection, repository["id"], snapshot, models.embedder.profile)
+            if index is None:
+                raise IndexingError("Build the retrieval index for this snapshot and embedding profile first")
+            reranker = models.reranker if configuration.rerank else None
+            embed_start = monotonic()
+            vector = vector_literals(models.embedder, [models.embedder.profile.query(question)])[0]
+            embedding_ms = round((monotonic() - embed_start) * 1000, 3)
+
+        matches = []
+        traces = []
+        for endpoint in revisions:
+            query_commits = endpoint.history if view == "history" else (endpoint.commit,)
+            if index is None:
+                rank_start = monotonic()
+                ranked = _lexical(connection, snapshot, endpoint.label, query_commits, question, CANDIDATE_LIMIT)
+                ranks = {"side": endpoint.label, "candidate_count": len(ranked), "rerank_ms": None,
+                         "elapsed_ms": round((monotonic() - rank_start) * 1000, 3),
+                         "candidates": [candidate_trace(item) for item in ranked]}
+            else:
+                change_pool = changes if configuration.indexed_changes and view == "history" else ()
+                search_scope = SearchScope(endpoint.label, query_commits, change_pool, tuple(sorted(scope)))
+                ranked, ranks = rank_side(connection, index, configuration, search_scope, question, vector, reranker)
+            matches.append(ranked)
+            traces.append(ranks)
+            if not ranked:
+                limits.append(f"No {'lexical matches' if strategy == 'R0' else 'matches'} for {endpoint.label} in the selected scope.")
+
+        context = []
+        if configuration.indexed_changes and view == "comparison" and changes:
+            comparison_scope = SearchScope("change", (), changes, tuple(sorted(scope)))
+            context, ranks = rank_side(connection, index, configuration, comparison_scope, question, vector, reranker)
+            traces.append(ranks)
+        context.extend(_change_context(connection, snapshot, scope, changes, [item for group in matches for item in group]))
 
     evidence = []
+    included_changes = set()
     # Give both endpoints the same per-side budget before adding diff context.
     for group, budget, count in [(group, 6000, 4) for group in matches] + [(context, 9000, 10)]:
         accepted = 0
         for item in group:
             if len(item.contents) > budget:
                 continue
+            if item.change_id is not None:
+                identity = (item.change_id, item.hunk, item.start, item.end)
+                if identity in included_changes:
+                    continue
+                included_changes.add(identity)
             evidence.append(replace(item, id=f"E{len(evidence) + 1}"))
             budget -= len(item.contents)
             accepted += 1
             if accepted == count:
                 break
-    return Retrieval(name, snapshot, view, ancestry, tuple(revisions), tags, tuple(limits), tuple(evidence))
+    trace = {
+        "ranking_version": RANKING_VERSION, "configuration": asdict(configuration),
+        "candidate_limit": CANDIDATE_LIMIT, "rrf_constant": RRF_CONSTANT if len(configuration.channels) == 2 else None,
+        "index": {"id": index["id"], **index["profile"]} if index else {"index_version": "phase1-fixed", "snapshot": snapshot},
+        "reranker": reranker.metadata() if reranker is not None else None, "embedding_ms": embedding_ms,
+        "elapsed_ms": round((monotonic() - started) * 1000, 3), "sides": traces,
+        "packet": [{"id": item.id, **candidate_trace(item)} for item in evidence],
+    }
+    # A live evidence ID is meaningful only in the packet that originally assigned it.
+    identity = {"repository": name, "snapshot": snapshot, "question": question, "view": view,
+                "ancestry": ancestry, "revisions": [asdict(item) for item in revisions],
+                "strategy": strategy, "ranking_version": RANKING_VERSION, "index": trace["index"],
+                "reranker": trace["reranker"], "packet": trace["packet"]}
+    trace["run_key"] = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+    return Retrieval(name, snapshot, view, ancestry, tuple(revisions), tags, tuple(limits), tuple(evidence), strategy, trace)
