@@ -235,7 +235,7 @@ class ApplicationTests(unittest.TestCase):
         with legacy.connect() as connection:
             self.assertEqual(connection.execute("SELECT name FROM repositories").fetchone()["name"], "legacy")
             self.assertEqual(connection.execute("SELECT version_num FROM alembic_version").fetchone()["version_num"],
-                             "0002_application")
+                             "0003_retrieval_indexes")
 
     def test_workspace_opens_historical_source_and_index_job(self):
         from streamlit.testing.v1 import AppTest
