@@ -42,11 +42,12 @@ class Generator(Protocol):
 @dataclass(frozen=True)
 class OllamaGenerator:
     model: str
+    output_tokens: int = 1200
 
     def generate(self, system_prompt: str, payload: dict) -> tuple[str, dict]:
         request = {
             "model": self.model, "format": "json", "stream": False,
-            "options": {"temperature": 0, "num_predict": 1200},
+            "options": {"temperature": 0, "num_predict": self.output_tokens},
             "messages": [{"role": "system", "content": system_prompt},
                          {"role": "user", "content": json.dumps(payload, ensure_ascii=True)}],
         }
