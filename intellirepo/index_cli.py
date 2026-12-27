@@ -1,0 +1,108 @@
+"""Commands for the PostgreSQL-backed Phase 1 index."""
+
+from dataclasses import asdict
+import datetime
+import json
+import os
+import sys
+import time
+
+
+def add_commands(commands) -> None:
+    commands.add_parser("index-init", help="Apply the PostgreSQL index migrations")
+    register = commands.add_parser("register", help="Register a selected local public or demo repository")
+    register.add_argument("name")
+    register.add_argument("path")
+    register.add_argument("--ref", action="append", required=True, help="Full branch or tag ref, repeatable")
+    register.add_argument("--file-type", action="append", help="Supported extension, repeatable")
+    register.add_argument("--exclude", action="append", default=[], help="Excluded repository-relative glob, repeatable")
+    register.add_argument("--history-limit", type=int, default=100)
+    register.add_argument("--file-bytes", type=int, default=256 * 1024)
+    register.add_argument("--tree-limit", type=int, default=10_000)
+    commands.add_parser("plan", help="Preview authorized refs and indexing limits").add_argument("name")
+    commands.add_parser("enqueue", help="Queue indexing at pinned commits").add_argument("name")
+    worker = commands.add_parser("worker", help="Process one job or wait for jobs as a separate process")
+    worker.add_argument("--watch", action="store_true")
+    job = commands.add_parser("job", help="Inspect indexing state and coverage")
+    job.add_argument("name")
+    job.add_argument("job_id", type=int)
+    for command in ("search", "ask"):
+        query = commands.add_parser(command, help="Search the lexical index" if command == "search" else "Generate a grounded answer")
+        query.add_argument("name")
+        query.add_argument("revision")
+        query.add_argument("question")
+        query.add_argument("--view", choices=("snapshot", "history", "comparison"), default="snapshot")
+        query.add_argument("--other", help="Second endpoint for a comparison")
+        query.add_argument("--ancestry", choices=("reachable", "first-parent"), default="reachable")
+        query.add_argument("--snapshot", type=int, help="Use a specific published index snapshot")
+        if command == "ask":
+            query.add_argument("--model", help="Installed local Ollama model")
+        else:
+            query.add_argument("--evidence", help="Open a single evidence ID from the same search")
+
+
+def _print(result: dict) -> None:
+    print(json.dumps(result, indent=2, default=datetime.datetime.isoformat), flush=True)
+
+
+def run(args) -> int:
+    try:
+        import psycopg
+    except ImportError:
+        print("intellirepo: Install the index dependencies from requirements.txt", file=sys.stderr)
+        return 1
+
+    from .database import Database
+    from .generation import OllamaGenerator, answer
+    from .ingestion import DEFAULT_FILE_TYPES, IndexingError, Policy, enqueue, job_status, plan, register, run_next
+    from .retrieval import retrieve
+
+    database = Database(os.environ.get("INTELLIREPO_DSN", ""))
+    try:
+        if args.command == "index-init":
+            database.migrate()
+            _print({"schema": database.schema, "status": "ready"})
+        elif args.command == "register":
+            policy = Policy(tuple(args.ref), tuple(args.file_type or DEFAULT_FILE_TYPES), tuple(args.exclude),
+                            args.history_limit, args.file_bytes, args.tree_limit)
+            _print(register(database, args.name, args.path, policy))
+        elif args.command == "plan":
+            _print(plan(database, args.name))
+        elif args.command == "enqueue":
+            _print(enqueue(database, args.name))
+        elif args.command == "job":
+            _print(job_status(database, args.name, args.job_id))
+        elif args.command == "worker":
+            while True:
+                result = run_next(database)
+                if result:
+                    _print(result)
+                if not args.watch:
+                    if result is None:
+                        _print({"state": "idle"})
+                    return int(result is not None and result["state"] == "failed")
+                if result is None:
+                    time.sleep(1)
+        else:
+            result = retrieve(database, args.name, args.question, args.revision, view=args.view,
+                              other=args.other, ancestry=args.ancestry, snapshot=args.snapshot)
+            if args.command == "ask":
+                generator = OllamaGenerator(args.model) if args.model else None
+                _print(answer(database, result, args.question, generator))
+            elif args.evidence:
+                item = next((item for item in result.evidence if item.id == args.evidence), None)
+                if item is None:
+                    raise IndexingError(f"Evidence {args.evidence!r} is unavailable in this search")
+                _print({"repository": result.repository, "snapshot": result.snapshot, **asdict(item)})
+            else:
+                _print(asdict(result))
+    except KeyboardInterrupt:
+        return 130
+    except IndexingError as error:
+        print(f"intellirepo: {error}", file=sys.stderr)
+        return 1
+    except psycopg.Error as error:
+        state = f" (SQLSTATE {error.sqlstate})" if error.sqlstate else ""
+        print(f"intellirepo: PostgreSQL request failed{state}. Check the database and run index-init.", file=sys.stderr)
+        return 1
+    return 0
