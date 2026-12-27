@@ -1,10 +1,12 @@
 """Register explicit local scopes and publish their Git evidence in PostgreSQL."""
 
 from collections import Counter, defaultdict
+from contextlib import nullcontext
 from dataclasses import asdict, dataclass
 from fnmatch import fnmatchcase
 import os
 import re
+from time import monotonic
 
 import psycopg
 from psycopg.types.json import Jsonb
@@ -15,6 +17,7 @@ from .parsing import exact_terms, passages, structure
 
 
 DEFAULT_FILE_TYPES = (".py", ".md", ".markdown", ".toml", ".ini", ".cfg", ".yaml", ".yml", ".json", ".txt")
+SOURCE_INDEX_VERSION = "fixed-v1"
 
 
 class IndexingError(Exception):
@@ -42,7 +45,7 @@ def registration(connection, name: str):
     return row
 
 
-def register(database: Database, name: str, path: str, policy: Policy) -> dict:
+def register(database: Database, name: str, path: str, policy: Policy, *, connection=None) -> dict:
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name):
         raise IndexingError("Use letters, numbers, dots, underscores, or hyphens in a repository name")
     if not policy.refs or len(set(policy.refs)) != len(policy.refs) or any(
@@ -59,7 +62,8 @@ def register(database: Database, name: str, path: str, policy: Policy) -> dict:
     values = asdict(policy)
     for key in ("refs", "file_types", "excluded_paths"):
         values[key] = list(values[key])
-    with database.connect() as connection:
+    manager = database.connect() if connection is None else nullcontext(connection)
+    with manager as connection:
         connection.execute(
             "INSERT INTO repositories (name, path, policy) VALUES (%s, %s, %s) ON CONFLICT DO NOTHING",
             (name, str(git.path), Jsonb(values)),
@@ -87,8 +91,9 @@ def plan(database: Database, name: str) -> dict:
         return _plan(registration(connection, name))
 
 
-def enqueue(database: Database, name: str) -> dict:
-    with database.connect() as connection:
+def enqueue(database: Database, name: str, *, connection=None) -> dict:
+    manager = database.connect() if connection is None else nullcontext(connection)
+    with manager as connection:
         row = registration(connection, name)
         return connection.execute(
             "INSERT INTO ingestion_jobs (repository_id, plan) VALUES (%s, %s) RETURNING id, state, plan",
@@ -128,10 +133,11 @@ def _display(path: bytes) -> str:
     return path.decode("utf-8", errors="backslashreplace")
 
 
-def _index_trees(connection, git: Repository, snapshot: int, commits, policy: Policy, coverage: Coverage):
+def _index_trees(connection, git: Repository, snapshot: int, commits, policy: Policy, coverage: Coverage, previous):
     indexed_files = {}
     trees = {}
     source_cache = {}
+    reused = 0
     file_types = tuple(policy.file_types)
     for commit in commits:
         entries = git.tree(commit)
@@ -156,7 +162,17 @@ def _index_trees(connection, git: Repository, snapshot: int, commits, policy: Po
             if entry.oid not in source_cache:
                 reason = None
                 text = None
-                if git.blob_size(entry.oid) > policy.file_bytes:
+                prior = connection.execute("""INSERT INTO source_texts (snapshot_id, blob_oid, contents)
+                    SELECT %s, blob_oid, contents FROM source_texts WHERE snapshot_id = %s AND blob_oid = %s
+                    RETURNING contents""", (snapshot, previous, entry.oid)).fetchone() if previous is not None else None
+                if prior is not None:
+                    text = prior["contents"]
+                    reused += 1
+                    connection.execute("""INSERT INTO passages
+                        (snapshot_id, blob_oid, start_line, end_line, contents, exact_terms)
+                        SELECT %s, blob_oid, start_line, end_line, contents, exact_terms FROM passages
+                        WHERE snapshot_id = %s AND blob_oid = %s""", (snapshot, previous, entry.oid))
+                elif git.blob_size(entry.oid) > policy.file_bytes:
                     reason = "file_too_large"
                 else:
                     payload = git.blob(entry.oid)
@@ -167,7 +183,7 @@ def _index_trees(connection, git: Repository, snapshot: int, commits, policy: Po
                     except UnicodeDecodeError:
                         reason = "unsupported_encoding"
                 source_cache[entry.oid] = (text, reason)
-                if text is not None:
+                if text is not None and prior is None:
                     connection.execute("INSERT INTO source_texts VALUES (%s, %s, %s)", (snapshot, entry.oid, text))
                     with connection.cursor() as cursor:
                         cursor.executemany(
@@ -188,7 +204,7 @@ def _index_trees(connection, git: Repository, snapshot: int, commits, policy: Po
                 snapshot, commit, path, entry.oid, kind, Jsonb(symbols), terms,
             ))
             indexed.add(path)
-    return trees, indexed_files
+    return trees, indexed_files, reused
 
 
 def _index_changes(connection, git, snapshot, commits, trees, indexed_files, policy, coverage):
@@ -242,12 +258,14 @@ def _check_index(connection, snapshot: int, expected_occurrences: int) -> None:
         raise IndexingError("Staged source occurrences and passages failed the coverage check")
 
 
-def _publish(connection, job: dict, repository: dict) -> dict:
+def _publish(connection, job: dict, repository: dict, deadline: float, object_limit_kib: int) -> dict:
     if missing := job["plan"].get("missing_refs"):
         raise IndexingError(f"Registered refs were unavailable when this job was queued: {', '.join(missing)}")
     if job["plan"]["policy"] != repository["policy"] or set(job["plan"]["revisions"]) != set(repository["policy"]["refs"]):
         raise IndexingError("The indexing plan is outside the registered repository scope")
-    git = Repository(repository["path"])
+    git = Repository(repository["path"], deadline=deadline)
+    if git.object_storage_kib() > object_limit_kib:
+        raise IndexingError(f"Repository Git objects exceed the worker limit of {object_limit_kib} KiB")
     policy = Policy(**repository["policy"])
     snapshot = job["id"]
     coverage = Coverage()
@@ -256,8 +274,11 @@ def _publish(connection, job: dict, repository: dict) -> dict:
         for ref, oid in sorted(job["plan"]["revisions"].items())
     }
     commits = {commit.oid: commit for revision in revisions.values() for commit in revision.history}
-    connection.execute("INSERT INTO snapshots (id, repository_id, coverage) VALUES (%s, %s, '{}'::jsonb)", (
-        snapshot, repository["id"],
+    previous = connection.execute("""SELECT id FROM snapshots WHERE id = %s AND repository_id = %s
+        AND source_index_version = %s""", (repository["published_snapshot"], repository["id"], SOURCE_INDEX_VERSION)).fetchone()
+    connection.execute("""INSERT INTO snapshots (id, repository_id, coverage, source_index_version)
+        VALUES (%s, %s, '{}'::jsonb, %s)""", (
+        snapshot, repository["id"], SOURCE_INDEX_VERSION,
     ))
     with connection.cursor() as cursor:
         cursor.executemany("INSERT INTO commits VALUES (%s, %s, %s, %s)", (
@@ -271,15 +292,19 @@ def _publish(connection, job: dict, repository: dict) -> dict:
             cursor.executemany("INSERT INTO revision_commits VALUES (%s, %s, %s, %s)", (
                 (snapshot, ref, record.oid, position) for position, record in enumerate(revision.history)
             ))
-    trees, indexed_files = _index_trees(connection, git, snapshot, commits, policy, coverage)
+    trees, indexed_files, reused = _index_trees(connection, git, snapshot, commits, policy, coverage,
+                                               previous["id"] if previous else None)
     _index_changes(connection, git, snapshot, commits, trees, indexed_files, policy, coverage)
     occurrence_count = sum(map(len, indexed_files.values()))
     _check_index(connection, snapshot, occurrence_count)
+    if monotonic() >= deadline:
+        raise IndexingError("The index job exceeded its time limit")
     report = {
         "revisions": {ref: {"commit": revision.commit, "shallow": revision.shallow,
                             "truncated": revision.history_truncated, "commits": len(revision.history)}
                       for ref, revision in revisions.items()},
         "source_occurrences": occurrence_count,
+        "reused_source_blobs": reused,
         **coverage.describe(),
     }
     connection.execute("UPDATE snapshots SET coverage = %s WHERE id = %s", (Jsonb(report), snapshot))
@@ -291,7 +316,7 @@ def _publish(connection, job: dict, repository: dict) -> dict:
     return report
 
 
-def run_next(database: Database) -> dict | None:
+def run_next(database: Database, *, job_seconds: int = 120, object_limit_kib: int = 512 * 1024) -> dict | None:
     """Process one job. The session lock serializes publication for its repository."""
     with database.connect() as connection:
         candidates = connection.execute(
@@ -314,7 +339,8 @@ def run_next(database: Database) -> dict | None:
             connection.commit()
             try:
                 with connection.transaction():
-                    report = _publish(connection, job, repository)
+                    connection.execute("SELECT set_config('statement_timeout', %s, true)", (f"{job_seconds}s",))
+                    report = _publish(connection, job, repository, monotonic() + job_seconds, object_limit_kib)
             except (RepositoryError, IndexingError, psycopg.Error) as error:
                 detail = f"PostgreSQL rejected the staged snapshot (SQLSTATE {error.sqlstate})" if isinstance(error, psycopg.Error) else str(error)
                 report = {"missing_refs": job["plan"].get("missing_refs", [])}

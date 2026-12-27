@@ -23,6 +23,8 @@ def add_commands(commands) -> None:
     commands.add_parser("enqueue", help="Queue indexing at pinned commits").add_argument("name")
     worker = commands.add_parser("worker", help="Process one job or wait for jobs as a separate process")
     worker.add_argument("--watch", action="store_true")
+    worker.add_argument("--job-seconds", type=int, choices=range(1, 3601), default=120, metavar="SECONDS")
+    worker.add_argument("--object-limit-kib", type=int, default=512 * 1024)
     job = commands.add_parser("job", help="Inspect indexing state and coverage")
     job.add_argument("name")
     job.add_argument("job_id", type=int)
@@ -48,6 +50,7 @@ def _print(result: dict) -> None:
 def run(args) -> int:
     try:
         import psycopg
+        from sqlalchemy.exc import SQLAlchemyError
     except ImportError:
         print("intellirepo: Install the index dependencies from requirements.txt", file=sys.stderr)
         return 1
@@ -73,8 +76,10 @@ def run(args) -> int:
         elif args.command == "job":
             _print(job_status(database, args.name, args.job_id))
         elif args.command == "worker":
+            if args.object_limit_kib < 1:
+                raise IndexingError("The Git object storage limit must be positive")
             while True:
-                result = run_next(database)
+                result = run_next(database, job_seconds=args.job_seconds, object_limit_kib=args.object_limit_kib)
                 if result:
                     _print(result)
                 if not args.watch:
@@ -101,8 +106,9 @@ def run(args) -> int:
     except IndexingError as error:
         print(f"intellirepo: {error}", file=sys.stderr)
         return 1
-    except psycopg.Error as error:
-        state = f" (SQLSTATE {error.sqlstate})" if error.sqlstate else ""
+    except (psycopg.Error, SQLAlchemyError) as error:
+        sqlstate = getattr(error, "sqlstate", None)
+        state = f" (SQLSTATE {sqlstate})" if sqlstate else ""
         print(f"intellirepo: PostgreSQL request failed{state}. Check the database and run index-init.", file=sys.stderr)
         return 1
     return 0

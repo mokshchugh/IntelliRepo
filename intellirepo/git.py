@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+from time import monotonic
 
 
 class RepositoryError(Exception):
@@ -70,8 +71,9 @@ HUNK_HEADER = re.compile(rb"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", re.MUL
 class Repository:
     """An explicitly selected working tree or bare repository."""
 
-    def __init__(self, path: str | Path):
+    def __init__(self, path: str | Path, *, deadline: float | None = None):
         self.path = Path(path).resolve()
+        self._deadline = deadline
         self._env = {
             key: value for key, value in os.environ.items() if not key.startswith("GIT_")
         }
@@ -91,6 +93,9 @@ class Repository:
             raise RepositoryError(f"Select the repository root at {root}")
 
     def _read(self, *args: str) -> bytes:
+        timeout = 30 if self._deadline is None else min(30, self._deadline - monotonic())
+        if timeout <= 0:
+            raise RepositoryError("The index job exceeded its time limit")
         try:
             result = subprocess.run(
                 [
@@ -100,11 +105,12 @@ class Repository:
                 env=self._env,
                 stdin=subprocess.DEVNULL,
                 capture_output=True,
-                timeout=30,
+                timeout=timeout,
                 check=False,
             )
         except subprocess.TimeoutExpired as error:
-            raise RepositoryError("Git read exceeded 30 seconds") from error
+            raise RepositoryError("Git read exceeded 30 seconds" if timeout == 30 else
+                                  "The index job exceeded its time limit") from error
         except OSError as error:
             raise RepositoryError(f"Could not run Git: {error}") from error
         if result.returncode or b"is ambiguous" in result.stderr:
@@ -180,6 +186,10 @@ class Repository:
 
     def blob_size(self, oid: str) -> int:
         return int(self._read("cat-file", "-s", "--", oid))
+
+    def object_storage_kib(self) -> int:
+        sizes = dict(line.split(b": ", 1) for line in self._read("count-objects", "-v").splitlines() if b": " in line)
+        return sum(int(sizes.get(key, b"0")) for key in (b"size", b"size-pack", b"size-garbage"))
 
     def blob(self, oid: str) -> bytes:
         return self._read("cat-file", "blob", oid)
