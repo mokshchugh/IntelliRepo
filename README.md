@@ -1,6 +1,6 @@
 # IntelliRepo
 
-IntelliRepo helps developers understand how software behaves at a given revision and trace the changes that shaped it. The Streamlit workspace connects to a FastAPI service for scoped search, historical citations, indexing status, and saved answers. Its local CLI also reads Git objects directly. [Workspace setup and demo](docs/phase-2.md) · [CLI demo](docs/phase-1.md) · [Roadmap](ROADMAP.md) · [Manifesto](IntelliRepo_Manifesto.md)
+IntelliRepo helps developers understand how software behaves at a given revision and trace the changes that shaped it. The Streamlit workspace connects to a FastAPI service for scoped search, historical citations, indexing status, and saved answers. Its local CLI also reads Git objects directly. [Workspace setup and demo](docs/phase-2.md) · [Retrieval configurations](docs/phase-3.md) · [CLI demo](docs/phase-1.md) · [Roadmap](ROADMAP.md) · [Manifesto](IntelliRepo_Manifesto.md)
 
 ## Run the retry example
 

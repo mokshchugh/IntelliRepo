@@ -66,17 +66,19 @@ Phase 2 passed the PostgreSQL and Streamlit integration suite and a clean Compos
 
 **Objective.** Build the manifesto’s retrieval configurations in order behind a shared interface so each change can be measured in Phase 4.
 
-- [ ] **R0 — Lexical, fixed passages.** Register the Phase 1 baseline as a reproducible run with full-text search and exact lookup for identifiers, paths and error codes.
-- [ ] **R1 — Dense, fixed passages.** Add a configurable embedding interface and pgvector search over the same passages as R0. Record model configuration and index metadata so we can compare dense and lexical retrieval while keeping passages fixed.
-- [ ] **R2 — Dense, structured passages.** Search Python, Markdown, test and configuration passages using the same dense retrieval setup as R1. This comparison isolates the effect of structure-aware chunking.
-- [ ] **R3 — Hybrid, structured passages.** Run lexical and dense search over the structured corpus. Combine rankings with reciprocal rank fusion and preserve exact hits and candidate origins. Compare with R2 to measure what lexical evidence adds.
-- [ ] **R4 — Hybrid with cross-encoder.** Add a configurable cross-encoder that reranks R3 candidates. Record the model and latency to compare quality and cost on the same candidates.
-- [ ] **R5 — R4 with indexed changes.** Add searchable change records and parent diffs with parent identities, old and new paths and hunk locations. Apply the same ancestry and access rules. Use the same historical cases as R4 to measure the effect of adding change evidence to the corpus.
+- [x] **R0 — Lexical, fixed passages.** Register the Phase 1 baseline as a reproducible run with full-text search and exact lookup for identifiers, paths and error codes.
+- [x] **R1 — Dense, fixed passages.** Add a configurable embedding interface and pgvector search over the same passages as R0. Record model configuration and index metadata so we can compare dense and lexical retrieval while keeping passages fixed.
+- [x] **R2 — Dense, structured passages.** Search Python, Markdown, test and configuration passages using the same dense retrieval setup as R1. This comparison isolates the effect of structure-aware chunking.
+- [x] **R3 — Hybrid, structured passages.** Run lexical and dense search over the structured corpus. Combine rankings with reciprocal rank fusion and preserve exact hits and candidate origins. Compare with R2 to measure what lexical evidence adds.
+- [x] **R4 — Hybrid with cross-encoder.** Add a configurable cross-encoder that reranks R3 candidates. Record the model and latency to compare quality and cost on the same candidates.
+- [x] **R5 — R4 with indexed changes.** Add searchable change records and parent diffs with parent identities, old and new paths and hunk locations. Apply the same ancestry and access rules. Use the same historical cases as R4 to measure the effect of adding change evidence to the corpus.
 
-- [ ] Keep access and revision rules identical across configurations. Hold the generator, prompt, context budget and corpus fixed wherever the comparison allows. Record intentional differences for structure-aware passages and the added change corpus.
-- [ ] Record candidate ranks, provenance, configurations and run versions. Demonstrate incremental embedding reuse after a small change. Leave model provider and version selection configurable and use evaluation results to select a default retrieval approach.
+- [x] Keep access and revision rules identical across configurations. Hold the generator, prompt, context budget and corpus fixed wherever the comparison allows. Record intentional differences for structure-aware passages and the added change corpus.
+- [x] Record candidate ranks, provenance, configurations and run versions. Demonstrate incremental embedding reuse after a small change. Leave model provider and version selection configurable and use evaluation results to select a default retrieval approach.
 
 **Completion check.** Run R0–R5 with fixed settings on the same development questions, reproduce each configuration, and verify that every variant excludes out-of-scope evidence. Tuning follows the held-out split and freeze in Phase 4.
+
+Phase 3 passed all 30 development scope checks across R0–R5 using deterministic providers and PostgreSQL with pgvector. R0 remains the default pending Phase 4 evaluation. [Phase 3 runbook](docs/phase-3.md)
 
 ## Phase 4 — Evaluation and release verification
 
