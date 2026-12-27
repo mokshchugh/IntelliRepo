@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:18-bookworm
+        image: pgvector/pgvector:1.0.0-pg18-bookworm
         env:
           POSTGRES_PASSWORD: intellirepo-ci
         ports:
@@ -24,6 +24,7 @@ jobs:
           --health-retries 15
     env:
       INTELLIREPO_TEST_DSN: host=127.0.0.1 dbname=postgres user=postgres password=intellirepo-ci
+      INTELLIREPO_REQUIRE_VECTOR_TESTS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
