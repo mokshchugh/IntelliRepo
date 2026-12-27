@@ -21,6 +21,8 @@ from .git import RepositoryError
 from .inference import BoundedGenerator, RemoteChat, evidence_allowed
 from .ingestion import IndexingError, enqueue, job_status, plan, register
 from .retrieval import Evidence, Revision, retrieve
+from .retrieval_config import Models, STRATEGIES
+from .retrieval_index import find_index
 from .service_config import ServiceSettings
 
 
@@ -38,6 +40,7 @@ class CatalogSummary(BaseModel):
 class RepositoryDetail(RepositorySummary):
     refs: dict[str, str]
     coverage: dict
+    retrieval_strategies: list[str]
 
 
 class Job(BaseModel):
@@ -56,6 +59,7 @@ class Query(BaseModel):
     other: str | None = Field(default=None, max_length=256)
     ancestry: Literal["reachable", "first-parent"] = "reachable"
     snapshot: int | None = Field(default=None, gt=0)
+    strategy: Literal["R0", "R1", "R2", "R3", "R4", "R5"] = "R0"
 
 
 class Ask(Query):
@@ -69,6 +73,7 @@ class Ask(Query):
 class OpenEvidence(Query):
     evidence_id: str = Field(pattern=r"^E[1-9][0-9]?$")
     snapshot: int = Field(gt=0)
+    run_key: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
 
 class Claim(BaseModel):
@@ -86,6 +91,8 @@ class QueryResult(BaseModel):
     tags: dict[str, str]
     limits: tuple[str, ...]
     evidence: tuple[Evidence, ...]
+    strategy: str = "R0"
+    trace: dict | None = None
     status: str | None = None
     finding: str | None = None
     model: str | None = None
@@ -118,9 +125,9 @@ class Grant(BaseModel):
     can_manage: bool = False
 
 
-def _search(database: Database, name: str, request: Query):
-    scope = request.model_dump(include={"revision", "view", "other", "ancestry", "snapshot"})
-    return retrieve(database, name, request.question, **scope)
+def _search(database: Database, name: str, request: Query, models: Models):
+    scope = request.model_dump(include={"revision", "view", "other", "ancestry", "snapshot", "strategy"})
+    return retrieve(database, name, request.question, models=models, **scope)
 
 
 def _evidence(result: dict, evidence_id: str) -> dict:
@@ -130,7 +137,8 @@ def _evidence(result: dict, evidence_id: str) -> dict:
     return {"repository": result["repository"], "snapshot": result["snapshot"], "evidence": item}
 
 
-def create_app(database: Database | None = None, settings: ServiceSettings | None = None) -> FastAPI:
+def create_app(database: Database | None = None, settings: ServiceSettings | None = None,
+               retrieval_models: Models | None = None) -> FastAPI:
     database = database or Database(os.environ.get("INTELLIREPO_DSN", ""))
     if settings is None:
         try:
@@ -139,6 +147,7 @@ def create_app(database: Database | None = None, settings: ServiceSettings | Non
             raise RuntimeError("Invalid IntelliRepo server configuration") from None
     app = FastAPI(title="IntelliRepo", version="0.2")
     bearer = HTTPBearer(auto_error=False)
+    retrieval_models = retrieval_models if retrieval_models is not None else Models.from_environment()
 
     @app.middleware("http")
     async def prevent_response_caching(request, call_next):
@@ -233,7 +242,14 @@ def create_app(database: Database | None = None, settings: ServiceSettings | Non
             refs = {row["name"]: row["oid"] for row in rows}
             snapshot = connection.execute("SELECT coverage FROM snapshots WHERE id = %s",
                                           (repo["published_snapshot"],)).fetchone()
-        return {**repo, "refs": refs, "coverage": snapshot["coverage"] if snapshot else {}}
+            options = ["R0"]
+            if retrieval_models.embedder is not None and find_index(
+                connection, repo["id"], repo["published_snapshot"], retrieval_models.embedder.profile
+            ) is not None:
+                options = [name for name, settings in STRATEGIES.items()
+                           if not settings.rerank or retrieval_models.reranker is not None]
+        return {**repo, "refs": refs, "coverage": snapshot["coverage"] if snapshot else {},
+                "retrieval_strategies": options}
 
     @app.get("/repositories/{name}/plan")
     def preview(name: str, user: str = Depends(principal)):
@@ -266,19 +282,24 @@ def create_app(database: Database | None = None, settings: ServiceSettings | Non
     def search(name: str, request: Query, user: str = Depends(principal)):
         with database.connect() as connection:
             use_scope(connection, name, user)
-            return asdict(_search(database, name, request))
+            return asdict(_search(database, name, request, retrieval_models))
 
     @app.post("/repositories/{name}/evidence", response_model=EvidenceResult)
     def open_evidence(name: str, request: OpenEvidence, user: str = Depends(principal)):
         with database.connect() as connection:
             use_scope(connection, name, user)
-            return _evidence(asdict(_search(database, name, request)), request.evidence_id)
+            if request.strategy != "R0" and request.run_key is None:
+                raise HTTPException(422, "Use the retrieval run key when reopening experimental evidence")
+            result = _search(database, name, request, retrieval_models)
+            if request.run_key is not None and request.run_key != result.trace["run_key"]:
+                raise HTTPException(409, "The retrieval packet changed. Run the search again or open a saved response.")
+            return _evidence(asdict(result), request.evidence_id)
 
     @app.post("/repositories/{name}/ask", response_model=QueryResult)
     def ask(name: str, request: Ask, user: str = Depends(principal)):
         with database.connect() as connection:
             repo = use_scope(connection, name, user)
-            result = _search(database, name, request)
+            result = _search(database, name, request, retrieval_models)
             inference = settings.inference
             generator = None
             if request.mode == "local" and inference.local_model:

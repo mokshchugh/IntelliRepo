@@ -28,6 +28,11 @@ def add_commands(commands) -> None:
     job = commands.add_parser("job", help="Inspect indexing state and coverage")
     job.add_argument("name")
     job.add_argument("job_id", type=int)
+    build = commands.add_parser("build-retrieval", help="Build pgvector corpora for a published snapshot")
+    build.add_argument("name")
+    build.add_argument("--snapshot", type=int)
+    build.add_argument("--entry-limit", type=int, default=100_000)
+    build.add_argument("--timeout", type=int, default=600)
     for command in ("search", "ask"):
         query = commands.add_parser(command, help="Search the lexical index" if command == "search" else "Generate a grounded answer")
         query.add_argument("name")
@@ -37,10 +42,12 @@ def add_commands(commands) -> None:
         query.add_argument("--other", help="Second endpoint for a comparison")
         query.add_argument("--ancestry", choices=("reachable", "first-parent"), default="reachable")
         query.add_argument("--snapshot", type=int, help="Use a specific published index snapshot")
+        query.add_argument("--strategy", choices=("R0", "R1", "R2", "R3", "R4", "R5"), default="R0")
         if command == "ask":
             query.add_argument("--model", help="Installed local Ollama model")
         else:
             query.add_argument("--evidence", help="Open a single evidence ID from the same search")
+            query.add_argument("--run-key", help="Run key from the original evidence packet")
 
 
 def _print(result: dict) -> None:
@@ -59,6 +66,8 @@ def run(args) -> int:
     from .generation import OllamaGenerator, answer
     from .ingestion import DEFAULT_FILE_TYPES, IndexingError, Policy, enqueue, job_status, plan, register, run_next
     from .retrieval import retrieve
+    from .retrieval_config import Models
+    from .retrieval_index import build_index
 
     database = Database(os.environ.get("INTELLIREPO_DSN", ""))
     try:
@@ -75,6 +84,12 @@ def run(args) -> int:
             _print(enqueue(database, args.name))
         elif args.command == "job":
             _print(job_status(database, args.name, args.job_id))
+        elif args.command == "build-retrieval":
+            embedder = Models.from_environment().embedder
+            if embedder is None:
+                raise IndexingError("Configure a local embedding model before building retrieval indexes")
+            _print(build_index(database, args.name, embedder, snapshot=args.snapshot,
+                               entry_limit=args.entry_limit, timeout=args.timeout))
         elif args.command == "worker":
             if args.object_limit_kib < 1:
                 raise IndexingError("The Git object storage limit must be positive")
@@ -90,11 +105,16 @@ def run(args) -> int:
                     time.sleep(1)
         else:
             result = retrieve(database, args.name, args.question, args.revision, view=args.view,
-                              other=args.other, ancestry=args.ancestry, snapshot=args.snapshot)
+                              other=args.other, ancestry=args.ancestry, snapshot=args.snapshot,
+                              strategy=args.strategy)
             if args.command == "ask":
                 generator = OllamaGenerator(args.model) if args.model else None
                 _print(answer(database, result, args.question, generator))
             elif args.evidence:
+                if args.strategy != "R0" and args.run_key is None:
+                    raise IndexingError("Use --run-key from the original experimental retrieval result")
+                if args.run_key is not None and args.run_key != result.trace["run_key"]:
+                    raise IndexingError("The retrieval packet changed. Run the search again or open a saved response.")
                 item = next((item for item in result.evidence if item.id == args.evidence), None)
                 if item is None:
                     raise IndexingError(f"Evidence {args.evidence!r} is unavailable in this search")
