@@ -1,0 +1,69 @@
+{
+  "repository": "retry-history",
+  "cases": [
+    {
+      "id": "implementation-at-v1.1",
+      "question": "Where is the timeout retry policy implemented in v1.1?",
+      "view": "snapshot",
+      "revisions": {"v1.1": "af5654f65d2ac0692ac7539a919a56d828727ed8"},
+      "expected": "The policy is in transport/client.py. It permits one retry for GET and HEAD after a timeout. The test expects POST to be ineligible.",
+      "sources": [
+        {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "transport/client.py", "lines": [1, 3], "contains": "attempt == 1 and method in"},
+        {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "test_client.py", "lines": [4, 5], "contains": "assert not should_retry"}
+      ]
+    },
+    {
+      "id": "introduced-and-documented",
+      "question": "As of v1.1, when did POST retries stop and what reason was documented?",
+      "view": "history",
+      "revisions": {"v1.1": "af5654f65d2ac0692ac7539a919a56d828727ed8"},
+      "expected": "The restriction first appears on retry-policy and reaches main in the merge. v1.1 is the first tagged release with the restriction. The note about duplicate orders was added after the merge.",
+      "sources": [
+        {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "docs/retries.md", "lines": [3, 3], "contains": "could create a duplicate order"}
+      ],
+      "diffs": [
+        {"commit": "b06da2bcd24869a64903fae5e0ccdb7c28bc4b80", "parent_number": 1, "parent": "08c450101d8b48cde8e1cd916c5f9c5a17c5d256", "contains": "+    return timed_out and attempt == 1 and method in"},
+        {"commit": "3363ff05e1b826f3c123098c58bae6ae1571ffae", "parent_number": 1, "parent": "08c450101d8b48cde8e1cd916c5f9c5a17c5d256", "contains": "+    assert not should_retry"}
+      ]
+    },
+    {
+      "id": "rationale-at-merge",
+      "question": "What rationale was documented when the retry policy merged?",
+      "view": "history",
+      "revisions": {"v1.1^": "3363ff05e1b826f3c123098c58bae6ae1571ffae"},
+      "expected": "The merge and the test establish that POST retries were disabled. The reachable history contains no explicit rationale for that decision.",
+      "disallowed_commits": ["af5654f65d2ac0692ac7539a919a56d828727ed8"],
+      "sources": [
+        {"commit": "3363ff05e1b826f3c123098c58bae6ae1571ffae", "path": "test_client.py", "lines": [4, 5], "contains": "assert not should_retry"}
+      ]
+    },
+    {
+      "id": "compare-tags",
+      "question": "What changed about POST timeout retries between v1.0 and v1.1?",
+      "view": "comparison",
+      "revisions": {
+        "v1.0": "08c450101d8b48cde8e1cd916c5f9c5a17c5d256",
+        "v1.1": "af5654f65d2ac0692ac7539a919a56d828727ed8"
+      },
+      "expected": "v1.0 allows one POST retry on timeout. v1.1 permits retries only for GET and HEAD. The implementation moved to transport/client.py.",
+      "sources": [
+        {"commit": "08c450101d8b48cde8e1cd916c5f9c5a17c5d256", "path": "client.py", "lines": [3, 3], "contains": "return timed_out and attempt == 1"},
+        {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "transport/client.py", "lines": [3, 3], "contains": "method in {\"GET\", \"HEAD\"}"}
+      ],
+      "diffs": [
+        {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "parent_number": 1, "parent": "3363ff05e1b826f3c123098c58bae6ae1571ffae", "contains": "rename to transport/client.py"}
+      ]
+    },
+    {
+      "id": "production-outcome",
+      "question": "Did v1.1 eliminate all duplicate orders in production?",
+      "view": "history",
+      "revisions": {"v1.1": "af5654f65d2ac0692ac7539a919a56d828727ed8"},
+      "expected": "Unresolved. The note documents the risk and the unit test checks the retry policy. Production telemetry or an incident review would be needed to establish the outcome.",
+      "sources": [
+        {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "docs/retries.md", "lines": [3, 3], "contains": "could create a duplicate order"},
+        {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "test_client.py", "lines": [4, 5], "contains": "assert not should_retry"}
+      ]
+    }
+  ]
+}
