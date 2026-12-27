@@ -1,0 +1,88 @@
+x-application: &application
+  image: intellirepo-local:phase2
+  build: .
+x-runtime: &runtime
+  PGHOST: database
+  PGDATABASE: intellirepo
+  PGUSER: intellirepo
+  PGPASSWORD: ${INTELLIREPO_DB_PASSWORD:?Set INTELLIREPO_DB_PASSWORD for the local demo}
+x-api-settings: &api-settings
+  INTELLIREPO_API_TOKENS: ${INTELLIREPO_API_TOKENS:?Set INTELLIREPO_API_TOKENS for the local demo}
+  INTELLIREPO_OPERATORS: ${INTELLIREPO_OPERATORS:-operator}
+  INTELLIREPO_CATALOG: '{"retry":{"path":"/data/retry-history","refs":["refs/tags/v1.0","refs/tags/v1.1","refs/heads/main"],"classification":"demo"}}'
+
+services:
+  database:
+    image: postgres:18-bookworm
+    environment:
+      POSTGRES_DB: intellirepo
+      POSTGRES_USER: intellirepo
+      POSTGRES_PASSWORD: ${INTELLIREPO_DB_PASSWORD:?Set INTELLIREPO_DB_PASSWORD for the local demo}
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "intellirepo", "-d", "intellirepo"]
+      interval: 3s
+      timeout: 4s
+      retries: 15
+
+  bootstrap:
+    <<: *application
+    command: ["python", "-m", "examples.bootstrap_workspace"]
+    environment:
+      <<: [*runtime, *api-settings]
+      INTELLIREPO_BOOTSTRAP_PRINCIPAL: ${INTELLIREPO_BOOTSTRAP_PRINCIPAL:-operator}
+    volumes:
+      - fixture:/data
+    depends_on:
+      database:
+        condition: service_healthy
+
+  api:
+    <<: *application
+    command: ["uvicorn", "intellirepo.api:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    environment:
+      <<: [*runtime, *api-settings]
+    ports:
+      - "127.0.0.1:${INTELLIREPO_API_PORT:-8000}:8000"
+    volumes:
+      - fixture:/data:ro
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 3s
+      timeout: 4s
+      retries: 15
+
+  worker:
+    <<: *application
+    command: ["python", "-m", "intellirepo", "worker", "--watch"]
+    environment: *runtime
+    volumes:
+      - fixture:/data:ro
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    restart: on-failure
+
+  workspace:
+    <<: *application
+    command: ["streamlit", "run", "intellirepo/workspace.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true", "--browser.gatherUsageStats=false"]
+    environment:
+      INTELLIREPO_API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:${INTELLIREPO_WORKSPACE_PORT:-8501}:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8501/_stcore/health', timeout=2)"]
+      interval: 3s
+      timeout: 4s
+      retries: 15
+
+volumes:
+  database:
+  fixture:

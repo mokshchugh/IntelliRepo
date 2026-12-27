@@ -1,0 +1,8 @@
+*
+!Dockerfile
+!requirements.txt
+!intellirepo/
+!intellirepo/**
+!examples/
+!examples/**
+**/__pycache__/
