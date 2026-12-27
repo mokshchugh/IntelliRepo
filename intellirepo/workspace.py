@@ -51,6 +51,9 @@ def render_result(result, open_item):
     with st.expander("Pinned revisions"):
         for revision in result["revisions"]:
             st.code(f"{revision['label']}  {revision['requested']}\n{revision['commit']}", language=None)
+    if result.get("trace"):
+        with st.expander(f"Retrieval run · {result['strategy']}"):
+            st.json(result["trace"])
     st.subheader("Evidence")
     if not result["evidence"]:
         st.info("No evidence matched this revision scope.")
@@ -91,21 +94,29 @@ def query_tab(token, route, detail):
         ancestry = columns[1].selectbox("Ancestry", ("reachable", "first-parent"))
     else:
         ancestry = "reachable"
+    strategies = detail.get("retrieval_strategies", ["R0"])
+    strategy = st.selectbox("Retrieval", strategies) if len(strategies) > 1 else strategies[0]
     with st.form("question_form"):
         question = st.text_input("Question", placeholder="Where is should_retry implemented?")
         submitted = st.form_submit_button("Find evidence", type="primary")
     if submitted and question.strip():
         scope = {"revision": revision, "other": other, "view": view, "ancestry": ancestry,
-                 "question": question, "snapshot": detail["published_snapshot"]}
+                 "question": question, "snapshot": detail["published_snapshot"], "strategy": strategy}
         result = request(token, "POST", route + "/search", scope)
         if result is not None:
             st.session_state["query_result"] = (scope, result)
     if "query_result" not in st.session_state:
         return
     scope, result = st.session_state["query_result"]
-    items = render_result(result, lambda evidence_id: request(
-        token, "POST", route + "/evidence", {**scope, "evidence_id": evidence_id}
-    ))
+
+    def open_item(evidence_id):
+        body = {**scope, "evidence_id": evidence_id}
+        trace = result.get("trace")
+        if trace:
+            body["run_key"] = trace["run_key"]
+        return request(token, "POST", route + "/evidence", body)
+
+    items = render_result(result, open_item)
     if items:
         with st.expander("Generate or save"):
             mode = st.selectbox("Inference", ("search", "local", "external"),
