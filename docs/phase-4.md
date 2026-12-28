@@ -182,3 +182,23 @@ Use one private JSON object per line with `participant`, `case`, `workflow` (`gi
 The clean offline-target run passed both tag lookups, a reopened parent diff, authentication, grants, revocation including saved evidence and exports, the evaluation endpoint, unavailable model fallback, a missing revision, disabled external inference and a database outage. Tests also exercise failed indexing and stale evidence approvals. A finite suite cannot prove absence of failures. Any observed unauthorized disclosure, invented source reference or forbidden evidence blocks release. An answer with valid links can still be wrong. Keep generated answers opt-in and review their substance before relying on them.
 
 The local verification run passed all 43 tests against PostgreSQL with pgvector. Both the baseline and the Jina follow-up are available in the Evaluation tab.
+
+## 4.8 Phase 4 commit history
+
+This checkpoint starts from `4683345` and records the working project before the next model trials. Run `git show <hash>` to inspect a step or `git diff 4683345 2eb1e28` to review the combined changes.
+
+| Step | Commit | Subject | What changed |
+| ---: | --- | --- | --- |
+| 1 | `b8b6902` | `feat: freeze 50 revision-scoped benchmark cases` | Pin the retry and Click histories and verify evidence spans and parent diffs against Git. |
+| 2 | `67c46b9` | `feat: score ranked evidence and paired developer timings` | Measure recall, reciprocal rank, graded relevance and scope integrity. Summarize paired Git and IntelliRepo trials. |
+| 3 | `9ed8a17` | `feat: add pinned CPU embedding and reranking models` | Verify MiniLM and TinyBERT artifacts before local ONNX inference and keep their dependencies optional. |
+| 4 | `ced1d0f` | `feat: connect Qwen2.5-Coder and Jina through llama.cpp` | Launch verified GGUF models, support local generation and semantic search through the CLI and API, and test the server contracts. |
+| 5 | `8c38513` | `fix: verify the approved retrieval packet before external inference` | Pass the selected run key from Streamlit and reject stale evidence approvals before invoking an external provider. |
+| 6 | `83a9d07` | `feat: benchmark R0 through R5 in isolated PostgreSQL schemas` | Run the six strategies on shared snapshots, validate returned citations and compare case rankings with a baseline. |
+| 7 | `4addc2e` | `feat: run bounded generation pilots and grade reviewed answers` | Bind reviewer judgments to individual answer packets and score facts, citations, attribution and abstention. |
+| 8 | `2c13527` | `data: record Phase 4 retrieval baselines and answer reviews` | Preserve deterministic rankings, MiniLM and Jina measurements, and four reviewed answer pilots without raw model output. |
+| 9 | `c250bd3` | `feat: expose benchmark comparisons in the authenticated workspace` | Add a grant-checked evaluation endpoint and a Streamlit view for comparing strategies, inspecting evidence ranks and reading pilot results. |
+| 10 | `bd30674` | `test: verify Phase 4 metrics and clean Compose deployments` | Check benchmark integrity, review scoring, source access, revocation and unavailable dependencies in the isolated demo. |
+| 11 | `ce6a552` | `ci: separate deterministic ranking checks from live CPU evaluation` | Check fixture rankings on proposed changes and run the budgeted CPU model comparison on manual dispatch. |
+| 12 | `2eb1e28` | `docs: publish the Phase 4 results and local llama.cpp setup` | Record measured tradeoffs, reproducible setup, remaining evaluation work and the release decision before further model trials. |
+| 13 | This section | `docs: index the Phase 4 checkpoint commits` | Record the preceding twelve commits in implementation order. |
