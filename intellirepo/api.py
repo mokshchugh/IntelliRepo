@@ -255,7 +255,8 @@ def create_app(database: Database | None = None, settings: ServiceSettings | Non
                 "retrieval_strategies": options}
 
     @app.get("/repositories/{name}/evaluation")
-    def evaluation(name: str, profile: Literal["minilm", "jina"] = "minilm", user: str = Depends(principal)):
+    def evaluation(name: str, profile: Literal["minilm", "jina", "jina05-qwen", "jina15", "jina15-qwen"] = "minilm",
+                   user: str = Depends(principal)):
         with database.connect() as connection:
             use_scope(connection, name, user)
             return published(profile)

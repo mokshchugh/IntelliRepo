@@ -81,6 +81,11 @@ class ApplicationTests(unittest.TestCase):
         self.assertEqual(len(evaluation["runs"]), 300)
         self.assertEqual(evaluation["tables"]["held_out"]["all"][0]["n"], 30)
         self.assertNotIn(str(self.repository), json.dumps(evaluation))
+        trial_route = self.route + "/evaluation?profile=jina15-qwen"
+        trial = self.call("GET", trial_route, token=READER).json()
+        self.assertEqual(trial["config"]["reranker"]["provider"], "llama.cpp")
+        self.assertEqual(trial["config"]["embedding"]["dimensions"], 1536)
+        self.assertEqual(trial["pilots"], {})
         self.assertNotIn("path", detail)
         self.assertEqual(detail["published_snapshot"], self.snapshot)
         result = self.call("POST", self.route + "/search", QUERY, token=READER).json()
@@ -95,6 +100,7 @@ class ApplicationTests(unittest.TestCase):
         self.assertEqual(self.call("GET", saved_route + "/export", token=READER).status_code, 200)
         self.assertEqual(self.call("DELETE", self.route + "/grants/reader").status_code, 204)
         self.assertEqual(self.call("GET", self.route + "/evaluation", token=READER).status_code, 404)
+        self.assertEqual(self.call("GET", trial_route, token=READER).status_code, 404)
         for suffix in ("", "/export", "/evidence/E1"):
             self.assertEqual(self.call("GET", saved_route + suffix, token=READER).status_code, 404)
         self.assertEqual(self.call("POST", self.route + "/evidence", evidence_request, token=READER).status_code, 404)

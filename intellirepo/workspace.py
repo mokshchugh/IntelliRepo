@@ -194,8 +194,14 @@ def saved_tab(token, route):
 
 def evaluation_tab(token, route):
     st.subheader("Retrieval evaluation")
-    profile = st.selectbox("Embedding model", ["jina", "minilm"],
-                           format_func={"jina": "Jina Code 0.5B · llama.cpp", "minilm": "MiniLM · ONNX"}.get)
+    profiles = {
+        "jina": "Jina Code 0.5B · TinyBERT",
+        "jina05-qwen": "Jina Code 0.5B · Qwen3-Reranker 0.6B",
+        "jina15": "Jina Code 1.5B · TinyBERT",
+        "jina15-qwen": "Jina Code 1.5B · Qwen3-Reranker 0.6B",
+        "minilm": "MiniLM · TinyBERT",
+    }
+    profile = st.selectbox("Embedding model and reranker", list(profiles), format_func=profiles.get)
     report = request(token, "GET", route + "/evaluation?profile=" + profile)
     if report is None:
         return
@@ -236,6 +242,9 @@ def evaluation_tab(token, route):
         st.json({"case": case, "scope": scope})
     with st.expander("Model versions and indexing costs"):
         st.json({key: report[key] for key in ("config", "runtime", "indexes")})
+    if not report["pilots"]:
+        st.caption("Retrieval results only. Select Jina Code 0.5B with TinyBERT to compare the 7B and 9B answer pilots.")
+        return
     st.subheader("Answer pilot")
     st.caption("One case per category and repository · The retrieval filters above do not apply.")
     pilots = report["pilots"]

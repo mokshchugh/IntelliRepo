@@ -104,7 +104,7 @@ class EvaluationTests(unittest.TestCase):
         from intellirepo.evaluation.metrics import first_ranks
         from intellirepo.retrieval_config import STRATEGIES
 
-        for name in ("fixture", "results", "jina"):
+        for name in ("fixture", "results", "jina", "jina05-qwen", "jina15", "jina15-qwen"):
             data = json.loads((DATA / f"{name}.json").read_text())
             self.assertEqual(data["config"]["sha256"], DIGEST)
             self.assertEqual(len(data["runs"]), 300)
@@ -143,15 +143,32 @@ class EvaluationTests(unittest.TestCase):
     def test_reviewed_pilots_have_complete_counts(self):
         from intellirepo.evaluation.report import published
 
-        pilots = {**published()["pilots"], **published("jina")["pilots"]}
-        self.assertEqual(len(pilots), 4)
+        pilots = {**published()["pilots"], **published("jina")["pilots"], **published("jina05-qwen")["pilots"]}
+        self.assertEqual(len(pilots), 7)
+        for profile in ("jina15", "jina15-qwen"):
+            self.assertEqual(published(profile)["pilots"], {})
         for pilot in pilots.values():
             totals = pilot["scores"]["overall"]
             self.assertEqual((totals["questions"], totals["facts"], totals["history"]), (10, 23, 2))
             self.assertEqual(totals["required_declines"], 3)
             self.assertEqual(totals["invented"] + totals["scope_violations"], 0)
-            self.assertLessEqual(totals["completion_tokens"], 10 * 384)
+            limit = pilot["config"]["output_limit"]
+            self.assertIn(limit, (384, 800))
+            self.assertLessEqual(totals["completion_tokens"], 10 * limit)
             self.assertEqual(len(pilot["notes"]), 10)
+
+    def test_qwen_reranking_preserves_the_smaller_jina_index(self):
+        from intellirepo.evaluation.report import published
+        from intellirepo.llama import QWEN35, RERANKER
+
+        baseline, trial = published("jina"), published("jina05-qwen")
+        self.assertEqual(baseline["config"]["embedding"], trial["config"]["embedding"])
+        self.assertEqual(trial["config"]["reranker"]["revision"], RERANKER.sha256)
+        pilot, = trial["pilots"].values()
+        self.assertEqual(pilot["config"]["sha256"], QWEN35.sha256)
+        self.assertEqual(pilot["config"]["output_limit"], 800)
+        for role in ("embedding", "reranker"):
+            self.assertEqual(pilot["config"][role], trial["config"][role])
 
     def test_malformed_onnx_files_are_never_loaded(self):
         from examples.benchmark_models import download
