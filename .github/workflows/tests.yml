@@ -34,3 +34,10 @@ jobs:
       - run: sudo apt-get install -y libpq5
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -v
+      - name: Verify all six strategies against the deterministic baseline
+        run: |
+          git init --bare "$RUNNER_TEMP/click"
+          git -C "$RUNNER_TEMP/click" fetch --no-tags --depth=60 https://github.com/pallets/click.git \
+            refs/tags/8.2.1:refs/tags/8.2.1 refs/tags/8.3.0:refs/tags/8.3.0
+          python -m intellirepo.evaluation --click "$RUNNER_TEMP/click" \
+            --output "$RUNNER_TEMP/check.json" --baseline examples/benchmark/fixture.json
