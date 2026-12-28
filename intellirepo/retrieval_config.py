@@ -95,9 +95,9 @@ class Models:
             if embedding and embedding.get("provider") == "llama.cpp":
                 from .llama import JINA, JinaEmbedder
 
-                if set(embedding) - {"provider", "url"}:
+                if set(embedding) - {"provider", "url", "model"}:
                     raise ValueError("The Jina profile is pinned")
-                embedder = JinaEmbedder(embedding.get("url", JINA.url))
+                embedder = JinaEmbedder(embedding.get("url", JINA.url), model=embedding.get("model", "jina-0.5b"))
             elif embedding:
                 if embedding.get("provider", "ollama") != "ollama":
                     raise ValueError("Unsupported embedding provider")

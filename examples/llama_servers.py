@@ -8,7 +8,7 @@ import subprocess
 import time
 
 from examples.benchmark_models import checksum
-from intellirepo.llama import GENERATORS, JINA
+from intellirepo.llama import EMBEDDERS, GENERATORS
 
 
 def local_server():
@@ -44,13 +44,14 @@ def weights(folder, model, download):
 def command(server, path, model, layers):
     args = [server, "-m", str(path), "--alias", model.alias, "--host", "127.0.0.1", "--port", str(model.port),
             "--parallel", "1", "--no-ui", "--no-warmup", "--n-gpu-layers", layers, "--threads", "6"]
-    if model == JINA:
+    if model in EMBEDDERS.values():
         return args + ["--embedding", "--pooling", "last", "-c", "8192", "-b", "4096", "-ub", "4096"]
     return args + ["-c", "12288", "-b", "512", "-ub", "256"]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--embedding", choices=EMBEDDERS, default="jina-0.5b")
     parser.add_argument("--generator", choices=GENERATORS, default="llama.cpp")
     parser.add_argument("--server")
     parser.add_argument("--directory", type=Path, default=Path(".venv/llama/models"))
@@ -59,7 +60,7 @@ def main():
     parser.add_argument("--cpu", action="store_true", help="Run both servers on CPU")
     parser.add_argument("--gpu-embeddings", action="store_true", help="Also offload Jina to GPU")
     args = parser.parse_args()
-    paths = {model: weights(args.directory, model, args.download or args.download_only) for model in (JINA, GENERATORS[args.generator])}
+    paths = {model: weights(args.directory, model, args.download or args.download_only) for model in (EMBEDDERS[args.embedding], GENERATORS[args.generator])}
     if args.download_only:
         return
     server = args.server or local_server()
@@ -71,7 +72,7 @@ def main():
     signal.signal(signal.SIGTERM, stop)
     try:
         for model, path in paths.items():
-            layers = "0" if args.cpu or (model == JINA and not args.gpu_embeddings) else "99"
+            layers = "0" if args.cpu or (model in EMBEDDERS.values() and not args.gpu_embeddings) else "99"
             children.append(subprocess.Popen(command(server, path, model, layers)))
         while all(child.poll() is None for child in children):
             time.sleep(1)

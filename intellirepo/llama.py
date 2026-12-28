@@ -44,6 +44,12 @@ JINA = Weights(
     "2f8aa3f34f1fae493ff9f6f7894ca7ba390b0d9a58fa0b4e65709a041beb0dc5", 18081,
 )
 
+JINA15 = Weights(
+    "jinaai/jina-code-embeddings-1.5b-GGUF", "2330b9417fd033091c2765c9b46ec97448cb91e6",
+    "jina-code-embeddings-1.5b-Q8_0.gguf",
+    "3a09a8817b852b5a4faaa6ebb1a5590322746d2b570b578d0b7e3b6e849062aa", 18081,
+)
+EMBEDDERS = {"jina-0.5b": JINA, "jina-1.5b": JINA15}
 
 def _send(weights, url, path, payload):
     # The launcher verifies the file hash. Check its alias before sending any evidence.
@@ -56,18 +62,19 @@ def _send(weights, url, path, payload):
 
 
 class JinaEmbedder:
-    profile = EmbeddingProfile(
-        "llama.cpp-last-nl2code-v1", JINA.filename, JINA.sha256, 896,
-        "Candidate code snippet:\n", "Find the most relevant code snippet given the following query:\n",
-    )
-
-    def __init__(self, url=JINA.url):
+    def __init__(self, url=JINA.url, *, model="jina-0.5b"):
+        self.weights = EMBEDDERS[model]
+        self.profile = EmbeddingProfile(
+            "llama.cpp-last-nl2code-v1", self.weights.filename, self.weights.sha256,
+            1536 if self.weights == JINA15 else 896,
+            "Candidate code snippet:\n", "Find the most relevant code snippet given the following query:\n",
+        )
         self.url = _local_url(url)
         self.tokens = 0
 
     def embed(self, inputs):
         try:
-            response = _send(JINA, self.url, "/v1/embeddings", {"input": inputs, "encoding_format": "float"})
+            response = _send(self.weights, self.url, "/v1/embeddings", {"input": inputs, "encoding_format": "float"})
             rows = sorted(response["data"], key=lambda item: item["index"])
             if [row["index"] for row in rows] != list(range(len(inputs))):
                 raise ValueError("Missing or duplicate embedding")

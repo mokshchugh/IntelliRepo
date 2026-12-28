@@ -79,3 +79,23 @@ class LlamaTests(unittest.TestCase):
             body = request.call_args.args[-1]
             self.assertEqual(body["chat_template_kwargs"], {"enable_thinking": False})
             self.assertEqual(body["max_tokens"], 384)
+
+    def test_larger_jina_uses_an_independent_index(self):
+        from intellirepo.llama import JINA15, JinaEmbedder, IndexingError
+        from intellirepo.retrieval_config import Models, vector_literals
+
+        config = {"embedding": {"provider": "llama.cpp", "model": "jina-1.5b"}}
+        with patch.dict(os.environ, INTELLIREPO_RETRIEVAL_MODELS=json.dumps(config)):
+            client = Models.from_environment().embedder
+        self.assertEqual(client.profile.dimensions, 1536)
+        self.assertEqual(client.profile.revision, JINA15.sha256)
+        self.assertNotEqual(client.profile.key, JinaEmbedder().profile.key)
+        rows = [{"index": 0, "embedding": [1.0] * 896}]
+        with patch("intellirepo.llama._send", return_value={"data": rows}) as request:
+            with self.assertRaises(IndexingError):
+                vector_literals(client, ["example"])
+            self.assertEqual(request.call_args.args[0], JINA15)
+        config["embedding"]["model"] = "unverified"
+        with patch.dict(os.environ, INTELLIREPO_RETRIEVAL_MODELS=json.dumps(config)):
+            with self.assertRaises(IndexingError):
+                Models.from_environment()
