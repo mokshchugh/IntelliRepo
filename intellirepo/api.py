@@ -16,6 +16,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from . import application
 from .database import Database
+from .evaluation.report import published
 from .generation import OllamaGenerator, answer
 from .git import RepositoryError
 from .llama import QwenGenerator
@@ -252,6 +253,12 @@ def create_app(database: Database | None = None, settings: ServiceSettings | Non
                            if not settings.rerank or retrieval_models.reranker is not None]
         return {**repo, "refs": refs, "coverage": snapshot["coverage"] if snapshot else {},
                 "retrieval_strategies": options}
+
+    @app.get("/repositories/{name}/evaluation")
+    def evaluation(name: str, profile: Literal["minilm", "jina"] = "minilm", user: str = Depends(principal)):
+        with database.connect() as connection:
+            use_scope(connection, name, user)
+            return published(profile)
 
     @app.get("/repositories/{name}/plan")
     def preview(name: str, user: str = Depends(principal)):

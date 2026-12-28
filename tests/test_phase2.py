@@ -77,6 +77,10 @@ class ApplicationTests(unittest.TestCase):
         self.assertEqual(self.call("POST", self.route + "/jobs", token=READER).status_code, 404)
 
         detail = self.call("GET", self.route, token=READER).json()
+        evaluation = self.call("GET", self.route + "/evaluation", token=READER).json()
+        self.assertEqual(len(evaluation["runs"]), 300)
+        self.assertEqual(evaluation["tables"]["held_out"]["all"][0]["n"], 30)
+        self.assertNotIn(str(self.repository), json.dumps(evaluation))
         self.assertNotIn("path", detail)
         self.assertEqual(detail["published_snapshot"], self.snapshot)
         result = self.call("POST", self.route + "/search", QUERY, token=READER).json()
@@ -90,6 +94,7 @@ class ApplicationTests(unittest.TestCase):
         saved_route = f"{self.route}/saved/{saved.json()['saved_id']}"
         self.assertEqual(self.call("GET", saved_route + "/export", token=READER).status_code, 200)
         self.assertEqual(self.call("DELETE", self.route + "/grants/reader").status_code, 204)
+        self.assertEqual(self.call("GET", self.route + "/evaluation", token=READER).status_code, 404)
         for suffix in ("", "/export", "/evidence/E1"):
             self.assertEqual(self.call("GET", saved_route + suffix, token=READER).status_code, 404)
         self.assertEqual(self.call("POST", self.route + "/evidence", evidence_request, token=READER).status_code, 404)
@@ -260,3 +265,9 @@ class ApplicationTests(unittest.TestCase):
             next(widget for widget in ui.radio if widget.label == "Workspace").set_value("Index").run()
             self.assertFalse(ui.exception)
             self.assertTrue(any(widget.label == "Index job" for widget in ui.selectbox))
+            next(widget for widget in ui.radio if widget.label == "Workspace").set_value("Evaluation").run()
+            self.assertFalse(ui.exception)
+            self.assertEqual(len(ui.dataframe[0].value), 6)
+            next(widget for widget in ui.selectbox if widget.label == "Category").set_value("history").run()
+            self.assertFalse(ui.exception)
+            self.assertEqual(set(ui.dataframe[0].value["Cases"]), {5})

@@ -192,6 +192,68 @@ def saved_tab(token, route):
                                file_name=f"intellirepo-{chosen}.json", mime="application/json")
 
 
+def evaluation_tab(token, route):
+    st.subheader("Retrieval evaluation")
+    profile = st.selectbox("Embedding model", ["jina", "minilm"],
+                           format_func={"jina": "Jina Code 0.5B · llama.cpp", "minilm": "MiniLM · ONNX"}.get)
+    report = request(token, "GET", route + "/evaluation?profile=" + profile)
+    if report is None:
+        return
+    st.caption("Public retry and Click benchmark · " + report["config"]["dataset"] +
+               " · Fixed measurements. Your repository is not evaluated here.")
+    left, right = st.columns(2)
+    split = left.selectbox("Split", ["held_out", "development", "all"], format_func=lambda s: s.replace("_", " ").title())
+    tables = report["tables"][split]
+    category = right.selectbox("Category", list(tables), format_func=str.title)
+    st.dataframe([{
+        "Run": row["strategy"], "Cases": row["n"], "Recall@5": round(row["recall_at_5"], 3),
+        "MRR": round(row["mrr"], 3), "nDCG@10": round(row["ndcg_at_10"], 3),
+        "Median ms": row["median_ms"], "p95 ms": row["p95_ms"], "Scope violations": row["scope_violations"],
+        "Invalid references": row["invalid_references"],
+    } for row in tables[category]], hide_index=True)
+    st.caption("R0 uses lexical search. R1 and R2 use dense search. R3 combines both channels. "
+               "R4 reranks the shortlist. R5 also ranks changes directly.")
+    cases = {key: c for key, c in report["cases"].items()
+             if split in ("all", c["split"]) and category in ("all", c["category"])}
+    selected = st.selectbox("Inspect case", list(cases), format_func=lambda key: cases[key]["question"])
+    case = cases[selected]
+    scope = report["scopes"][case["scope"]]
+    st.caption(f"{scope['repository']} · {scope['view']} · {scope['revision']}" +
+               (f" → {scope['other']}" if scope["other"] else ""))
+    runs = {row["strategy"]: row for row in report["runs"] if row["case"] == selected}
+    st.dataframe([{"Run": key, **{f"Evidence group {i}": str(rank or "Miss")
+                                  for i, rank in enumerate(runs[key]["ranks"], 1)}}
+                  for key in sorted(runs)], hide_index=True)
+    strategy = st.selectbox("Inspect packet", sorted(runs))
+    for rank, index in enumerate(runs[strategy]["packet"], 1):
+        item = report["locations"][index]
+        if "lines" in item:
+            label = f"lines {item['lines'][0]}–{item['lines'][1]}"
+        else:
+            label = f"parent {item['parent_number']} · {item['parent'][:10]} · hunk {item.get('hunk', 'metadata')}"
+        st.text(f"{rank}. {item['side']} · {item['commit'][:10]} · {item['path']} · {label}")
+    with st.expander("Reference facts, judgments and Git scope"):
+        st.json({"case": case, "scope": scope})
+    with st.expander("Model versions and indexing costs"):
+        st.json({key: report[key] for key in ("config", "runtime", "indexes")})
+    st.subheader("Answer pilot")
+    st.caption("One case per category and repository · The retrieval filters above do not apply.")
+    pilots = report["pilots"]
+    pilot = pilots[st.selectbox("Generator and retrieval", list(pilots))]
+    st.dataframe([{
+        "Category": name, "Answered": f"{r['answered']}/{r['questions']}",
+        "Facts": f"{r['correct']}/{r['facts']}", "Errors": r["errors"],
+        "Supported citations": f"{r['supported']}/{r['citations']}",
+        "Covered claims": f"{r['covered']}/{r['material']}",
+        "Required declines": f"{r['declined']}/{r['required_declines']}",
+        "Declines with evidence": r["declined_with_facts"],
+    } for name, r in pilot["scores"].items()], hide_index=True)
+    if selected in pilot["notes"]:
+        st.text(pilot["notes"][selected])
+    with st.expander("Answer configuration and counts"):
+        st.json(pilot)
+
+
 def main():
     st.set_page_config(page_title="IntelliRepo", page_icon=":material/account_tree:", layout="wide")
     st.markdown(STYLE, unsafe_allow_html=True)
@@ -220,11 +282,13 @@ def main():
         st.session_state.pop("query_result", None)
         st.session_state.pop("saved_selection", None)
         return
-    area = st.radio("Workspace", ("Investigate", "Index", "Saved"), horizontal=True, label_visibility="collapsed")
+    area = st.radio("Workspace", ("Investigate", "Index", "Saved", "Evaluation"), horizontal=True, label_visibility="collapsed")
     if area == "Investigate":
         query_tab(token, route, detail)
     elif area == "Index":
         index_tab(token, route, detail)
+    elif area == "Evaluation":
+        evaluation_tab(token, route)
     else:
         saved_tab(token, route)
 
