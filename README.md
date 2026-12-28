@@ -1,10 +1,12 @@
 # IntelliRepo
 
-IntelliRepo helps developers understand how software behaves at a given revision and trace the changes that shaped it. The Streamlit workspace connects to a FastAPI service for scoped search, historical citations, indexing status, and saved answers. Its local CLI also reads Git objects directly. [Workspace setup and demo](docs/phase-2.md) · [Retrieval configurations](docs/phase-3.md) · [CLI demo](docs/phase-1.md) · [Roadmap](ROADMAP.md) · [Manifesto](IntelliRepo_Manifesto.md)
+**[v1.0 MVP engineering report](docs/v1-mvp.md)** · Feature-complete for the first MVP. Independent release validation is pending. Review the architecture, benchmark results, limitations and release checklist.
+
+IntelliRepo helps developers understand how software behaves at a given revision and trace the changes that shaped it. The Streamlit workspace connects to a FastAPI service for scoped search, historical citations, indexing status, and saved answers. Its local CLI also reads Git objects directly. [Setup and dashboard guide](docs/setup-and-operations.md) · [Application architecture](docs/phase-2.md) · [Retrieval configurations](docs/phase-3.md) · [CLI demo](docs/phase-1.md) · [Roadmap](ROADMAP.md) · [Manifesto](IntelliRepo_Manifesto.md)
 
 ## Inspect the benchmark
 
-Use the [llama.cpp setup](docs/llama-cpp.md) to run Qwen2.5-Coder 7B and Jina Code Embeddings 0.5B locally. Both use verified GGUF files and loopback endpoints. Ollama is optional.
+See the [model selection history and comparisons](docs/models.md) for runtime choices, benchmark results and GPU tradeoffs. Use the [llama.cpp setup](docs/llama-cpp.md) to run Qwen2.5-Coder 7B and Jina Code Embeddings 0.5B locally. Both use verified GGUF files and loopback endpoints. Ollama is optional. The [model trials](docs/phase-4.md#49-model-trials-after-the-checkpoint) cover Qwen3.5-9B, Jina Code 1.5B and Qwen3-Reranker 0.6B.
 
 Open **Evaluation** in the signed-in workspace to compare R0–R5, filter the 50 public cases and inspect ranked source locations. The [Phase 4 report](docs/phase-4.md) includes reproduction commands, answer reviews, failure analysis and the clean-deployment check. The public results are bundled with the application. Viewing them requires no model downloads.
 
