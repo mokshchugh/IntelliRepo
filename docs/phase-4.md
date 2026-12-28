@@ -202,3 +202,76 @@ This checkpoint starts from `4683345` and records the working project before the
 | 11 | `ce6a552` | `ci: separate deterministic ranking checks from live CPU evaluation` | Check fixture rankings on proposed changes and run the budgeted CPU model comparison on manual dispatch. |
 | 12 | `2eb1e28` | `docs: publish the Phase 4 results and local llama.cpp setup` | Record measured tradeoffs, reproducible setup, remaining evaluation work and the release decision before further model trials. |
 | 13 | This section | `docs: index the Phase 4 checkpoint commits` | Record the preceding twelve commits in implementation order. |
+
+## 4.9 Model trials after the checkpoint
+
+These are follow-up runs on previously inspected cases. The [local setup](llama-cpp.md) keeps the checkpoint configuration available. Each trial changes one model at a time. Memory figures are sampled GPU-wide usage on the 8,188 MiB RTX 4060 Laptop GPU at 500 ms intervals. A sample can miss a transient peak.
+
+### Generator trial
+
+The [Qwen3.5-9B Q4_K_M reviews](../examples/benchmark/qwen35.json) use Jina 0.5B, TinyBERT and R5. The 384-token run matched all ten ordered evidence packets from the [7B pilot](../examples/benchmark/coder.json). The same generation prompt, seed, schema and application checks apply. Thinking is disabled for Qwen3.5. The 800-token run checks the application budget separately. These are single-reviewer judgments and need independent review.
+
+| Generator | Output limit | Answered | Facts | Supported citations | Required declines | Median ms | p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qwen2.5-Coder 7B | 384 | 9/10 | 5/23 | 17/85 | 2/3 | 5,607 | 8,977 |
+| Qwen3.5 9B | 384 | 2/10 | 4/23 | 11/14 | 1/3 | 10,663 | 13,590 |
+| Qwen3.5 9B | 800 | 9/10 | 19/23 | 87/101 | 2/3 | 11,502 | 18,100 |
+
+Both 9B runs peaked at 6,434 MiB and matched the original evidence locations. Seven 384-token responses reached the generation limit. Both runs rejected the startup-savings answer during claim validation. The 800-token trial recovered the comparison between the two boolean implementations but still confused the retry merge with first introduction, and overstated production impact. Four claims were marked erroneous in that run. Keep the 9B model opt-in at the application budget. An 800-token 7B control would be needed to attribute that improvement to the generator alone.
+
+### Embedding trial
+
+The [Jina 1.5B retrieval report](../examples/benchmark/jina15.json) retains TinyBERT and all 50 cases per strategy. Generation was idle. With 7B loaded, peak usage was 7,330 MiB. Click indexing took 149.76 seconds versus 88.86 for Jina 0.5B.
+
+| Strategy | Recall@5 | MRR | nDCG@10 | Median ms | p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| R0 | .383 | .381 | .347 | 36.5 | 99.6 |
+| R1 | .550 | .449 | .433 | 88.6 | 210.1 |
+| R2 | .523 | .542 | .498 | 103.3 | 256.6 |
+| R3 | .553 | .549 | .499 | 159.9 | 363.3 |
+| R4 | .600 | .667 | .570 | 161.9 | 343.4 |
+| R5 | .610 | .711 | .608 | 168.2 | 298.1 |
+
+R1 and R3 improved Recall@5, but R5 fell from .647 to .610 and its MRR fell from .733 to .711. All 300 runs passed evidence checks. Keep 0.5B as the default.
+
+### Reranker trial and combined verification
+
+The [Qwen3-Reranker 0.6B report](../examples/benchmark/jina15-qwen.json) uses Jina 1.5B. The 130 R4/R5 shortlists matched the TinyBERT run by case, strategy, side and candidate locations before considering the final scores or order. R0–R3 retained the same aggregate retrieval scores. All 300 runs passed scope, trace and reference checks.
+
+| Strategy | Reranker | Recall@5 | MRR | nDCG@10 | Median ms | p95 ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| R4 | TinyBERT | .600 | .667 | .570 | 161.9 | 343.4 |
+| R4 | Qwen3 | .630 | .667 | .578 | 274.4 | 462.2 |
+| R5 | TinyBERT | .610 | .711 | .608 | 168.2 | 298.1 |
+| R5 | Qwen3 | .650 | .705 | .616 | 246.1 | 582.6 |
+
+The 9B generator was idle during retrieval, with 19 layers on GPU. Jina and the Qwen reranker used GPU offloading. After the matrix, a fresh retry index and an R5 query exercised all three servers with the 800-token application setting. The response identified `should_retry` in `transport/client.py` and passed citation validation in 25.05 seconds. This was one integration check. The ten-case answer results above used the original retrieval models. GPU usage peaked at 7,722 MiB, leaving 466 MiB. On shutdown llama.cpp reported a CUDA compute buffer size of 105.38 MiB against an estimate of 97.38 MiB. The run completed without an allocation failure.
+
+**Decision.** Retain the original preset. Relative to Jina 0.5B with TinyBERT, the combined retrieval change improved R5 Recall@5 on five cases, lost on five and tied on forty. Overall Recall@5 changed from .647 to .650, but held-out Recall@5 fell from .594 to .567, MRR from .733 to .705, and median search time rose from 146 to 246 ms. Latencies include other system activity and different resident generators. Use the [trial preset](../examples/llama-trial.env.example) for local experiments. Jina 1.5B remains subject to CC BY-NC 4.0.
+
+The **Evaluation** tab offers both new retrieval reports. Select Jina Code 0.5B with TinyBERT to inspect the two 9B pilot budgets. The full PostgreSQL and pgvector suite passed all 48 tests, including report access after grant revocation.
+
+## 4.10 Jina 0.5B with Qwen3 reranking and Qwen3.5 generation
+
+The [retrieval report](../examples/benchmark/jina05-qwen.json) pairs the original Jina Code 0.5B Q8_0 index profile with Qwen3-Reranker 0.6B Q8_0. The [trial setup](llama-cpp.md#trial-4--jina-05b-with-both-qwen-servers) requests GPU offloading for all three servers. Qwen3.5-9B was idle during retrieval. The 50 questions have been inspected in earlier experiments, so the held-out split is a follow-up comparison on familiar data.
+
+| Embedding and reranker | Strategy | Recall@5 | Held-out Recall@5 | MRR | nDCG@10 | Median ms | p95 ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Jina 0.5B and TinyBERT | R5 | .647 | .594 | .733 | .635 | 146 | 371 |
+| Jina 1.5B and Qwen3 | R5 | .650 | .567 | .705 | .616 | 246 | 583 |
+| Jina 0.5B and Qwen3 | R5 | .727 | .728 | .746 | .669 | 237 | 568 |
+
+The TinyBERT and Qwen3 runs with 0.5B embeddings had matching candidate locations on all 130 R4/R5 shortlists, compared by case, strategy and side. R0–R3 retained their aggregate scores. R4 Recall@5 improved from .610 to .690. R5 Recall@5 improved on eight questions, declined on `reversal-motive` and tied on 41. History recall rose from .567 to .667 and implementation recall from .767 to .867. Comparison recall stayed at .517. All 300 retrieval runs passed reference, scope and trace checks. Click indexing took 90.49 seconds.
+
+### Answer pilot at 800 tokens
+
+The [reviewed answers](../examples/benchmark/qwen35-jina05-qwen.json) use the same ten questions, 9B model, context and output budgets as the earlier 800-token pilot. Reranking changes the evidence order and can change which excerpts reach generation. A single assistant reviewed these answers against the frozen facts and cited evidence. Independent review remains open.
+
+| Reranker | Accepted | Facts | Errors | Supported citations | Required declines | Median ms | p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| TinyBERT | 9/10 | 19/23 | 4 | 87/101 | 2/3 | 11,502 | 18,100 |
+| Qwen3 | 10/10 | 18/23 | 5 | 85/105 | 3/3 | 13,510 | 21,836 |
+
+The new run correctly declined to estimate laptop savings without measurements. It also claimed that PUT and DELETE retained their previous behavior despite a GET and HEAD allowlist. It named the correct Click merge, then incorrectly described the release commit as that merge. There were no invented or out-of-scope references. Passing structural checks still leaves factual errors.
+
+**Decision.** Prefer Jina 0.5B and Qwen3 reranking for R5 searches where finding more relevant evidence matters more than the extra 92 ms of median latency. Keep the application defaults unchanged. This pilot shows no improvement in fact coverage. GPU usage peaked at 7,894 of 8,188 MiB with the launcher requesting full offload, leaving 294 MiB of sampled headroom. The 1.5B run used a 19-layer generator cap, so the peaks reflect different offload settings. Lower `--generator-layers` if other processes need VRAM. In **Evaluation**, choose **Jina Code 0.5B · Qwen3-Reranker 0.6B** for the new results.

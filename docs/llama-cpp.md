@@ -65,3 +65,117 @@ python -m intellirepo.evaluation.review "$lab/coder.jsonl" "$lab/review.json" --
 ```
 
 Review fresh answers before scoring. See [the rubric](phase-4.md#45-evaluate-generated-answers-separately) for the review procedure. GPU kernels, different concurrency and server builds can affect ranking ties and generation. The baseline comparison flags any change in candidate or packet order for inspection.
+
+## Trial 1 — Qwen3.5-9B generator
+
+Stop the baseline servers before using their ports. Leave the embedding index and TinyBERT unchanged. Start the pinned [Q4_K_M generator](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/blob/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf) with the original 0.5B embedder.
+
+```sh
+python -m examples.llama_servers --generator llama.cpp:qwen3.5 --gpu-embeddings --download
+```
+
+From the second shell, activate the environment and source the original preset. Use the explicit selector for the CLI or set the API configuration before starting the host API.
+
+```sh
+source examples/llama.env.example
+python -m intellirepo ask retry v1.1 'Where is should_retry implemented?' \
+  --strategy R5 --model llama.cpp:qwen3.5
+export INTELLIREPO_INFERENCE='{"local_model":"llama.cpp:qwen3.5","input_bytes":48000,"output_tokens":800}'
+```
+
+The trial disables thinking in the chat template to reserve the answer budget for structured claims. Repeat the ten-question pilot with the same seed, 384-token output limit, evidence selection and 12,288-token context as the 7B run.
+
+```sh
+python -m intellirepo.evaluation.pilot --llama --generator llama.cpp:qwen3.5 \
+  --click "$lab/click" --models .venv/llama/models --output "$lab/qwen35.jsonl"
+```
+
+To revert, stop the servers, restart the original launcher without the generator flag, source the original preset again and restart the API. Use `--model llama.cpp` in the CLI.
+
+For a separate application-budget check, add `--application-budget` to the pilot and use a new output path. This changes the recorded limit to 800. Keep it separate from the 384-token baseline.
+
+## Trial 2 — Jina Code 1.5B embeddings
+
+The pinned [Jina Code 1.5B Q8_0](https://huggingface.co/jinaai/jina-code-embeddings-1.5b-GGUF/blob/2330b9417fd033091c2765c9b46ec97448cb91e6/jina-code-embeddings-1.5b-Q8_0.gguf) uses the same query and document prefixes and last-token pooling. Its [model card](https://huggingface.co/jinaai/jina-code-embeddings-1.5b-GGUF) lists CC BY-NC 4.0. The 1,536-dimensional profile has its own index. Start the servers with the baseline generator for this retrieval-only experiment.
+
+```sh
+python -m examples.llama_servers --embedding jina-1.5b --gpu-embeddings --download
+```
+
+In the client shell, select the matching embedding profile and build it for the current publication before querying. Restart the host API to apply changed environment settings.
+
+```sh
+source examples/llama.env.example
+export INTELLIREPO_RETRIEVAL_MODELS='{"embedding":{"provider":"llama.cpp","model":"jina-1.5b"},"reranker":{"provider":"tinybert","directory":".venv/llama/models"}}'
+python -m intellirepo build-retrieval retry --timeout 1800
+```
+
+The benchmark builds its own indexes. Run it with the same isolated database and Click checkout as above.
+
+```sh
+python -m intellirepo.evaluation --llama --embedding jina-1.5b --models .venv/llama/models \
+  --click "$lab/click" --output "$lab/jina15.json" --trace "$lab/jina15.jsonl"
+```
+
+To return to 0.5B, restart the original servers, source the original preset, and restart the API. An existing 0.5B index for the same publication remains usable.
+
+## Trial 3 — Qwen3 reranking and the combined configuration
+
+The [Qwen3-Reranker-0.6B Q8_0](https://huggingface.co/ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF/blob/a02f48bb4f057028298c21fa033da2b30d7742d5/qwen3-reranker-0.6b-q8_0.gguf) server uses rank pooling at `127.0.0.1:18082/v1/rerank`. The client restores scores to candidate order before R4 or R5 sorts them. The existing candidate limit and source scope still apply. Changing only the reranker requires no new embedding index.
+
+Stop the previous launcher. Start all three servers from the repository root with the virtual environment active. Omit `--download` once the verified weights are installed.
+
+```sh
+python -m examples.llama_servers --generator llama.cpp:qwen3.5 --generator-layers 19 \
+  --embedding jina-1.5b --gpu-embeddings --qwen-reranker --download
+```
+
+This offloads 19 generator layers to the GPU and leaves the rest on CPU. Lower the layer count if other applications need more VRAM. Omitting `--gpu-embeddings` moves Jina to CPU. Use `--cpu` to run all three on CPU.
+
+In a second shell, activate the virtual environment, set the host database connection and source the [trial preset](../examples/llama-trial.env.example). Skip the build command if the current publication already has a Jina 1.5B index.
+
+```sh
+source examples/llama-trial.env.example
+python -m intellirepo build-retrieval retry --timeout 1800
+python -m intellirepo ask retry v1.1 'Where is the timeout retry policy implemented in v1.1?' \
+  --strategy R5 --model llama.cpp:qwen3.5
+```
+
+Restart the host API from that shell to use this configuration in the workspace. To reproduce the retrieval comparison, use the Trial 2 checkout and an isolated test database.
+
+```sh
+python -m intellirepo.evaluation --llama --embedding jina-1.5b --qwen-reranker \
+  --click "$lab/click" --output "$lab/reranker.json" --trace "$lab/reranker.jsonl"
+```
+
+For a separate combined answer pilot use `intellirepo.evaluation.pilot` with the same retrieval flags, `--generator llama.cpp:qwen3.5 --application-budget`, a new JSONL output path and no trace option. Keep raw traces and generated claims private. To revert, restart the original launcher and source `examples/llama.env.example` before restarting the host API.
+
+## Trial 4 — Jina 0.5B with both Qwen servers
+
+This combination uses the original 896-dimensional Jina index, the Qwen3 0.6B reranker and Qwen3.5-9B with an 800-token answer limit. Stop the other launcher first. In the first activated shell, request GPU offloading for all three models.
+
+```sh
+python -m examples.llama_servers --generator llama.cpp:qwen3.5 --embedding jina-0.5b \
+  --gpu-embeddings --qwen-reranker --download
+```
+
+In a second activated shell with your host database configured, source the [0.5B trial preset](../examples/llama-jina05-qwen.env.example). Build the index only if this publication lacks a Jina 0.5B index.
+
+```sh
+source examples/llama-jina05-qwen.env.example
+python -m intellirepo build-retrieval retry --timeout 1800
+python -m intellirepo ask retry v1.1 'Where is the timeout retry policy implemented in v1.1?' \
+  --strategy R5 --model llama.cpp:qwen3.5
+```
+
+Restart the host API in that shell to use this pairing in the workspace. To reproduce the measurements, use the disposable test database, pinned Click checkout and fresh output paths described above.
+
+```sh
+python -m intellirepo.evaluation --llama --embedding jina-0.5b --qwen-reranker \
+  --click "$lab/click" --output "$lab/jina05-qwen.json" --trace "$lab/jina05-qwen.jsonl"
+python -m intellirepo.evaluation.pilot --llama --embedding jina-0.5b --qwen-reranker \
+  --generator llama.cpp:qwen3.5 --application-budget --click "$lab/click" \
+  --output "$lab/qwen35-jina05-qwen.jsonl"
+```
+
+Keep the JSONL files private. Restore the original launcher and source `examples/llama.env.example` before restarting the API to return to the baseline.
