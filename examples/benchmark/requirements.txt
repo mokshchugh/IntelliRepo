@@ -1,0 +1,3 @@
+# Optional CPU comparison only. The application and deterministic jobs do not load these models.
+onnxruntime==1.23.2
+tokenizers==0.22.1
