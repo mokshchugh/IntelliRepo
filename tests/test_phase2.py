@@ -151,6 +151,9 @@ class ApplicationTests(unittest.TestCase):
                                         "evidence": [selected["id"]]}]}
 
         with patch("intellirepo.api.RemoteChat.generate", side_effect=provider) as generate:
+            stale = self.call("POST", self.route + "/ask", {**scoped, "mode": "external",
+                              "evidence_ids": [selected["id"]], "run_key": "0" * 64})
+            self.assertEqual(stale.status_code, 409)
             result = self.call("POST", self.route + "/ask", {**scoped, "mode": "external",
                                "evidence_ids": [selected["id"]], "redact_literals": ["literal-example"]}).json()
             fenced = self.call("POST", self.route + "/ask", {**scoped, "mode": "external",

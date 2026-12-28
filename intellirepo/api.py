@@ -64,6 +64,7 @@ class Query(BaseModel):
 
 
 class Ask(Query):
+    run_key: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     mode: Literal["search", "local", "external"] = "search"
     save: bool = False
     evidence_ids: list[Annotated[str, Field(pattern=r"^E[1-9][0-9]?$")]] = Field(default_factory=list, max_length=18)
@@ -313,6 +314,10 @@ def create_app(database: Database | None = None, settings: ServiceSettings | Non
                     raise HTTPException(403, "External inference is disabled for this repository")
                 if request.snapshot is None or not request.evidence_ids:
                     raise HTTPException(422, "Review search evidence and select its IDs and snapshot before external inference")
+                if request.strategy != "R0" and request.run_key is None:
+                    raise HTTPException(422, "Approve the original experimental retrieval run before external inference")
+                if request.run_key is not None and request.run_key != result.trace["run_key"]:
+                    raise HTTPException(409, "The retrieval packet changed. Review the new evidence before sharing.")
                 selected = set(request.evidence_ids)
                 scope = {item.id for item in result.evidence}
                 if not selected <= scope:

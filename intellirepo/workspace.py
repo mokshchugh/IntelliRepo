@@ -124,6 +124,7 @@ def query_tab(token, route, detail):
             save = st.checkbox("Save response")
             body = {**scope, "mode": mode, "save": save}
             if mode == "external":
+                body["run_key"] = result["trace"]["run_key"]
                 st.caption("Choose which passages to send to the configured provider.")
                 body["evidence_ids"] = st.multiselect("Approved passages", list(items),
                                                      format_func=lambda key: evidence_label(items[key]))
