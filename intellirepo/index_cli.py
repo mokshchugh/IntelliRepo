@@ -44,7 +44,7 @@ def add_commands(commands) -> None:
         query.add_argument("--snapshot", type=int, help="Use a specific published index snapshot")
         query.add_argument("--strategy", choices=("R0", "R1", "R2", "R3", "R4", "R5"), default="R0")
         if command == "ask":
-            query.add_argument("--model", help="Installed local Ollama model")
+            query.add_argument("--model", help="llama.cpp for Qwen2.5-Coder or an installed Ollama model name")
         else:
             query.add_argument("--evidence", help="Open a single evidence ID from the same search")
             query.add_argument("--run-key", help="Run key from the original evidence packet")
@@ -64,6 +64,7 @@ def run(args) -> int:
 
     from .database import Database
     from .generation import OllamaGenerator, answer
+    from .llama import QwenGenerator
     from .ingestion import DEFAULT_FILE_TYPES, IndexingError, Policy, enqueue, job_status, plan, register, run_next
     from .retrieval import retrieve
     from .retrieval_config import Models
@@ -108,7 +109,9 @@ def run(args) -> int:
                               other=args.other, ancestry=args.ancestry, snapshot=args.snapshot,
                               strategy=args.strategy)
             if args.command == "ask":
-                generator = OllamaGenerator(args.model) if args.model else None
+                generator = None
+                if args.model:
+                    generator = QwenGenerator() if args.model == "llama.cpp" else OllamaGenerator(args.model)
                 _print(answer(database, result, args.question, generator))
             elif args.evidence:
                 if args.strategy != "R0" and args.run_key is None:

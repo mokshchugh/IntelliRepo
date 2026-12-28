@@ -91,13 +91,35 @@ class Models:
             config = json.loads(os.environ.get("INTELLIREPO_RETRIEVAL_MODELS", "{}"))
             embedding = config.get("embedding")
             reranking = config.get("reranker")
-            embedder = OllamaEmbedder(
-                EmbeddingProfile("ollama", embedding["model"], embedding["revision"], embedding["dimensions"],
-                                 embedding.get("document_prefix", ""), embedding.get("query_prefix", "")),
-                embedding.get("url", "http://127.0.0.1:11434"),
-            ) if embedding else None
-            reranker = TEIReranker(reranking["model"], reranking["revision"],
-                                   reranking.get("url", "http://127.0.0.1:8080")) if reranking else None
+            embedder = None
+            if embedding and embedding.get("provider") == "llama.cpp":
+                from .llama import JINA, JinaEmbedder
+
+                if set(embedding) - {"provider", "url"}:
+                    raise ValueError("The Jina profile is pinned")
+                embedder = JinaEmbedder(embedding.get("url", JINA.url))
+            elif embedding:
+                if embedding.get("provider", "ollama") != "ollama":
+                    raise ValueError("Unsupported embedding provider")
+                embedder = OllamaEmbedder(
+                    EmbeddingProfile("ollama", embedding["model"], embedding["revision"], embedding["dimensions"],
+                                     embedding.get("document_prefix", ""), embedding.get("query_prefix", "")),
+                    embedding.get("url", "http://127.0.0.1:11434"),
+                )
+            reranker = None
+            if reranking and reranking.get("provider") == "tinybert":
+                from pathlib import Path
+                from examples.benchmark_models import TinyBERT
+
+                try:
+                    reranker = TinyBERT(Path(reranking["directory"]))
+                except (ImportError, OSError, RuntimeError, ValueError):
+                    raise IndexingError("Install the optional CPU dependencies and verify the TinyBERT files") from None
+            elif reranking:
+                if reranking.get("provider", "tei") != "tei":
+                    raise ValueError("Unsupported reranking provider")
+                reranker = TEIReranker(reranking["model"], reranking["revision"],
+                                       reranking.get("url", "http://127.0.0.1:8080"))
         except (AttributeError, KeyError, TypeError, ValueError):
             raise IndexingError("Invalid INTELLIREPO_RETRIEVAL_MODELS configuration") from None
         return cls(embedder, reranker)

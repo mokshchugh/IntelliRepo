@@ -18,6 +18,7 @@ from . import application
 from .database import Database
 from .generation import OllamaGenerator, answer
 from .git import RepositoryError
+from .llama import QwenGenerator
 from .inference import BoundedGenerator, RemoteChat, evidence_allowed
 from .ingestion import IndexingError, enqueue, job_status, plan, register
 from .retrieval import Evidence, Revision, retrieve
@@ -303,7 +304,9 @@ def create_app(database: Database | None = None, settings: ServiceSettings | Non
             inference = settings.inference
             generator = None
             if request.mode == "local" and inference.local_model:
-                generator = BoundedGenerator(OllamaGenerator(inference.local_model, inference.output_tokens), inference.input_bytes)
+                provider = (QwenGenerator(inference.output_tokens) if inference.local_model == "llama.cpp"
+                            else OllamaGenerator(inference.local_model, inference.output_tokens))
+                generator = BoundedGenerator(provider, inference.input_bytes)
             elif request.mode == "external":
                 entry = settings.catalog.get(name)
                 if entry is None or not entry.external_inference or inference.external_url is None:
