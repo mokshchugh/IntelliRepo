@@ -32,6 +32,12 @@ QWEN = Weights(
     "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
     "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c", 18080,
 )
+QWEN35 = Weights(
+    "unsloth/Qwen3.5-9B-GGUF", "3885219b6810b007914f3a7950a8d1b469d598a5",
+    "Qwen3.5-9B-Q4_K_M.gguf",
+    "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8", 18080,
+)
+GENERATORS = {"llama.cpp": QWEN, "llama.cpp:qwen3.5": QWEN35}
 JINA = Weights(
     "jinaai/jina-code-embeddings-0.5b-GGUF", "941797c2653f7f0425a06a860d5035f77a685731",
     "jina-code-embeddings-0.5b-Q8_0.gguf",
@@ -82,7 +88,8 @@ def claim_schema(ids):
 
 
 class QwenGenerator:
-    def __init__(self, output_tokens=800, url=QWEN.url):
+    def __init__(self, output_tokens=800, url=QWEN.url, *, weights=QWEN):
+        self.weights = weights
         self.output_tokens = output_tokens
         self.url = _local_url(url)
         self.usage = {}
@@ -90,7 +97,8 @@ class QwenGenerator:
     def generate(self, system_prompt, payload):
         schema = claim_schema([item["id"] for item in payload["evidence"]])
         try:
-            response = _send(QWEN, self.url, "/v1/chat/completions", {
+            response = _send(self.weights, self.url, "/v1/chat/completions", {
+                **({"chat_template_kwargs": {"enable_thinking": False}} if self.weights == QWEN35 else {}),
                 "messages": [{"role": "system", "content": system_prompt},
                              {"role": "user", "content": json.dumps(payload)}],
                 "temperature": 0, "seed": 42, "max_tokens": self.output_tokens, "stream": False,
@@ -100,6 +108,6 @@ class QwenGenerator:
             choice = response["choices"][0]
             if choice["finish_reason"] != "stop":
                 raise GenerationError("Qwen did not finish within its generation budget")
-            return f"llama.cpp/{QWEN.filename}@{QWEN.sha256}", json.loads(choice["message"]["content"])
+            return f"llama.cpp/{self.weights.filename}@{self.weights.sha256}", json.loads(choice["message"]["content"])
         except (httpx.HTTPError, KeyError, ValueError, TypeError, IndexError):
             raise GenerationError("Qwen llama-server unavailable or returned an invalid answer") from None

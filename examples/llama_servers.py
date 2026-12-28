@@ -8,7 +8,7 @@ import subprocess
 import time
 
 from examples.benchmark_models import checksum
-from intellirepo.llama import JINA, QWEN
+from intellirepo.llama import GENERATORS, JINA
 
 
 def local_server():
@@ -51,6 +51,7 @@ def command(server, path, model, layers):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--generator", choices=GENERATORS, default="llama.cpp")
     parser.add_argument("--server")
     parser.add_argument("--directory", type=Path, default=Path(".venv/llama/models"))
     parser.add_argument("--download", action="store_true", help="Download missing pinned weights first")
@@ -58,7 +59,7 @@ def main():
     parser.add_argument("--cpu", action="store_true", help="Run both servers on CPU")
     parser.add_argument("--gpu-embeddings", action="store_true", help="Also offload Jina to GPU")
     args = parser.parse_args()
-    paths = {model: weights(args.directory, model, args.download or args.download_only) for model in (JINA, QWEN)}
+    paths = {model: weights(args.directory, model, args.download or args.download_only) for model in (JINA, GENERATORS[args.generator])}
     if args.download_only:
         return
     server = args.server or local_server()

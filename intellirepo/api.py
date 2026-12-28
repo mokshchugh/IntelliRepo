@@ -19,7 +19,7 @@ from .database import Database
 from .evaluation.report import published
 from .generation import OllamaGenerator, answer
 from .git import RepositoryError
-from .llama import QwenGenerator
+from .llama import GENERATORS, QwenGenerator
 from .inference import BoundedGenerator, RemoteChat, evidence_allowed
 from .ingestion import IndexingError, enqueue, job_status, plan, register
 from .retrieval import Evidence, Revision, retrieve
@@ -312,7 +312,8 @@ def create_app(database: Database | None = None, settings: ServiceSettings | Non
             inference = settings.inference
             generator = None
             if request.mode == "local" and inference.local_model:
-                provider = (QwenGenerator(inference.output_tokens) if inference.local_model == "llama.cpp"
+                weights = GENERATORS.get(inference.local_model)
+                provider = (QwenGenerator(inference.output_tokens, weights=weights) if weights
                             else OllamaGenerator(inference.local_model, inference.output_tokens))
                 generator = BoundedGenerator(provider, inference.input_bytes)
             elif request.mode == "external":
