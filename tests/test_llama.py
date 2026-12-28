@@ -100,6 +100,18 @@ class LlamaTests(unittest.TestCase):
             with self.assertRaises(IndexingError):
                 Models.from_environment()
 
+    def test_trial_reviews_match_baseline_evidence(self):
+        from intellirepo.evaluation.benchmark import DATA
+        from intellirepo.evaluation.review import published_answers
+        from intellirepo.llama import QWEN35
+
+        report = json.loads((DATA / "jina.json").read_text())
+        trials = published_answers(report, json.loads((DATA / "qwen35.json").read_text()))
+        self.assertEqual({trial["config"]["output_limit"] for trial in trials.values()}, {384, 800})
+        for trial in trials.values():
+            self.assertEqual(trial["config"]["sha256"], QWEN35.sha256)
+            self.assertEqual(trial["scores"]["overall"]["scope_violations"], 0)
+
     def test_qwen_reranker_restores_order_and_rejects_bad_scores(self):
         from intellirepo.llama import RERANKER, IndexingError, QwenReranker
         from intellirepo.retrieval_config import Models, MODEL_TEXT_LIMIT
