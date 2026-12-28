@@ -99,3 +99,43 @@ class LlamaTests(unittest.TestCase):
         with patch.dict(os.environ, INTELLIREPO_RETRIEVAL_MODELS=json.dumps(config)):
             with self.assertRaises(IndexingError):
                 Models.from_environment()
+
+    def test_qwen_reranker_restores_order_and_rejects_bad_scores(self):
+        from intellirepo.llama import RERANKER, IndexingError, QwenReranker
+        from intellirepo.retrieval_config import Models, MODEL_TEXT_LIMIT
+
+        config = '{"reranker":{"provider":"llama.cpp"}}'
+        with patch.dict(os.environ, INTELLIREPO_RETRIEVAL_MODELS=config):
+            ranker = Models.from_environment().reranker
+        self.assertIsInstance(ranker, QwenReranker)
+        self.assertEqual(ranker.metadata()["revision"], RERANKER.sha256)
+        rows = [{"index": 1, "relevance_score": 0.9}, {"index": 0, "relevance_score": 0.1}]
+        with patch("intellirepo.llama._send", return_value={"results": rows}) as request:
+            self.assertEqual(ranker.score("q", []), [])
+            request.assert_not_called()
+            self.assertEqual(ranker.score("q", ["a" * 5000, "b"]), [0.1, 0.9])
+            self.assertEqual(request.call_args.args[:3], (RERANKER, RERANKER.url, "/v1/rerank"))
+            self.assertEqual(len(request.call_args.args[-1]["documents"][0]), MODEL_TEXT_LIMIT)
+            for bad in ({"index": 1, "relevance_score": 0.5}, {"index": 0, "relevance_score": float("nan")},
+                        {"index": 0, "relevance_score": True}, {"index": 0}):
+                rows[1] = bad
+                with self.assertRaises(IndexingError):
+                    ranker.score("q", ["a", "b"])
+        with self.assertRaises(ValueError):
+            QwenReranker("https://example.com")
+
+    def test_trial_launcher_selects_roles_and_limits_offload(self):
+        from examples.llama_servers import command
+        from intellirepo.llama import JINA15, QWEN35, RERANKER
+
+        for model, role, port in ((JINA15, "--embedding", "18081"), (QWEN35, "-c", "18080"),
+                                  (RERANKER, "--reranking", "18082")):
+            args = command("llama-server", model.filename, model, "19" if model == QWEN35 else "99")
+            self.assertIn(role, args)
+            self.assertEqual(args[args.index("--port") + 1], port)
+            self.assertEqual(args[args.index("--alias") + 1], model.alias)
+            self.assertEqual(args[args.index("--host") + 1], "127.0.0.1")
+            if model == QWEN35:
+                self.assertEqual(args[args.index("--n-gpu-layers") + 1], "19")
+            else:
+                self.assertEqual(args[args.index("--pooling") + 1], "rank" if model == RERANKER else "last")

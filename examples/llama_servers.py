@@ -1,4 +1,4 @@
-"""Verify and launch two local llama.cpp servers for IntelliRepo."""
+"""Verify and launch local llama.cpp servers for IntelliRepo."""
 
 import argparse
 import os
@@ -8,7 +8,7 @@ import subprocess
 import time
 
 from examples.benchmark_models import checksum
-from intellirepo.llama import EMBEDDERS, GENERATORS
+from intellirepo.llama import EMBEDDERS, GENERATORS, RERANKER
 
 
 def local_server():
@@ -44,6 +44,8 @@ def weights(folder, model, download):
 def command(server, path, model, layers):
     args = [server, "-m", str(path), "--alias", model.alias, "--host", "127.0.0.1", "--port", str(model.port),
             "--parallel", "1", "--no-ui", "--no-warmup", "--n-gpu-layers", layers, "--threads", "6"]
+    if model == RERANKER:
+        return args + ["--reranking", "--pooling", "rank", "-c", "8192", "-b", "4096", "-ub", "4096"]
     if model in EMBEDDERS.values():
         return args + ["--embedding", "--pooling", "last", "-c", "8192", "-b", "4096", "-ub", "4096"]
     return args + ["-c", "12288", "-b", "512", "-ub", "256"]
@@ -57,10 +59,18 @@ def main():
     parser.add_argument("--directory", type=Path, default=Path(".venv/llama/models"))
     parser.add_argument("--download", action="store_true", help="Download missing pinned weights first")
     parser.add_argument("--download-only", action="store_true")
-    parser.add_argument("--cpu", action="store_true", help="Run both servers on CPU")
+    parser.add_argument("--cpu", action="store_true", help="Run all servers on CPU")
     parser.add_argument("--gpu-embeddings", action="store_true", help="Also offload Jina to GPU")
+    parser.add_argument("--qwen-reranker", action="store_true", help="Start the Qwen3 reranking server")
+    parser.add_argument("--generator-layers", type=int, default=99, help="Generator layers to offload to GPU")
     args = parser.parse_args()
-    paths = {model: weights(args.directory, model, args.download or args.download_only) for model in (EMBEDDERS[args.embedding], GENERATORS[args.generator])}
+    if args.generator_layers < 0:
+        parser.error("--generator-layers must be nonnegative")
+    models = {EMBEDDERS[args.embedding]: 99 if args.gpu_embeddings else 0,
+              GENERATORS[args.generator]: args.generator_layers}
+    if args.qwen_reranker:
+        models[RERANKER] = 99
+    paths = {model: weights(args.directory, model, args.download or args.download_only) for model in models}
     if args.download_only:
         return
     server = args.server or local_server()
@@ -72,11 +82,11 @@ def main():
     signal.signal(signal.SIGTERM, stop)
     try:
         for model, path in paths.items():
-            layers = "0" if args.cpu or (model in EMBEDDERS.values() and not args.gpu_embeddings) else "99"
+            layers = "0" if args.cpu else str(models[model])
             children.append(subprocess.Popen(command(server, path, model, layers)))
         while all(child.poll() is None for child in children):
             time.sleep(1)
-        raise SystemExit("A llama-server stopped. Check model settings, free memory and ports 18080/18081.")
+        raise SystemExit("A llama-server stopped. Check model settings, free memory and configured ports.")
     except KeyboardInterrupt:
         pass
     finally:

@@ -115,6 +115,12 @@ class Models:
                     reranker = TinyBERT(Path(reranking["directory"]))
                 except (ImportError, OSError, RuntimeError, ValueError):
                     raise IndexingError("Install the optional CPU dependencies and verify the TinyBERT files") from None
+            elif reranking and reranking.get("provider") == "llama.cpp":
+                from .llama import QwenReranker, RERANKER
+
+                if set(reranking) - {"provider", "url"}:
+                    raise ValueError("The Qwen reranker is pinned")
+                reranker = QwenReranker(reranking.get("url", RERANKER.url))
             elif reranking:
                 if reranking.get("provider", "tei") != "tei":
                     raise ValueError("Unsupported reranking provider")

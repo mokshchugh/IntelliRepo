@@ -2,12 +2,13 @@
 
 from dataclasses import dataclass
 import json
+import math
 
 import httpx
 
 from .generation import GenerationError, STATUSES
 from .ingestion import IndexingError
-from .retrieval_config import EmbeddingProfile, _local_url
+from .retrieval_config import EmbeddingProfile, MODEL_TEXT_LIMIT, _local_url
 
 
 @dataclass(frozen=True)
@@ -51,6 +52,13 @@ JINA15 = Weights(
 )
 EMBEDDERS = {"jina-0.5b": JINA, "jina-1.5b": JINA15}
 
+RERANKER = Weights(
+    "ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF", "a02f48bb4f057028298c21fa033da2b30d7742d5",
+    "qwen3-reranker-0.6b-q8_0.gguf",
+    "22c9979ce4fbcdc5acdc310c6641c32797eff1aa980b8f7a2db8a8ea23429a48", 18082,
+)
+
+
 def _send(weights, url, path, payload):
     # The launcher verifies the file hash. Check its alias before sending any evidence.
     with httpx.Client(base_url=_local_url(url), trust_env=False, follow_redirects=False,
@@ -82,6 +90,35 @@ class JinaEmbedder:
             return [row["embedding"] for row in rows]
         except (httpx.HTTPError, KeyError, ValueError, TypeError, AttributeError):
             raise IndexingError("Jina llama-server unavailable or returned invalid embeddings") from None
+
+
+class QwenReranker:
+    def __init__(self, url=RERANKER.url):
+        self.url = _local_url(url)
+
+    def metadata(self):
+        return {"provider": "llama.cpp", "model": RERANKER.filename, "revision": RERANKER.sha256,
+                "input_version": f"rerank-first-{MODEL_TEXT_LIMIT}-characters-v1"}
+
+    def score(self, query, inputs):
+        if not inputs:
+            return []
+        try:
+            response = _send(RERANKER, self.url, "/v1/rerank", {
+                "query": query[:MODEL_TEXT_LIMIT],
+                "documents": [text[:MODEL_TEXT_LIMIT] for text in inputs],
+                "top_n": len(inputs),
+            })
+            rows = sorted(response["results"], key=lambda item: item["index"])
+            if len(rows) != len(inputs) or any(type(row["index"]) is not int or row["index"] != i
+                                               for i, row in enumerate(rows)):
+                raise ValueError("Missing or duplicate reranking result")
+            scores = [row["relevance_score"] for row in rows]
+            if any(type(score) not in (int, float) or not math.isfinite(score) for score in scores):
+                raise ValueError("Invalid relevance score")
+            return scores
+        except (httpx.HTTPError, KeyError, ValueError, TypeError, AttributeError, OverflowError):
+            raise IndexingError("Qwen llama-server unavailable or returned invalid rankings") from None
 
 
 def claim_schema(ids):
