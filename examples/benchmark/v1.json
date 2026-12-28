@@ -1,0 +1,1925 @@
+{
+  "version": "intellirepo-50-v1",
+  "repositories": {
+    "retry": {
+      "refs": {
+        "refs/tags/v1.0": "08c450101d8b48cde8e1cd916c5f9c5a17c5d256",
+        "refs/tags/v1.1": "af5654f65d2ac0692ac7539a919a56d828727ed8",
+        "refs/heads/main": "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2",
+        "refs/heads/unrelated": "a5698b0b5224e71ee83882321fb865c103d73cd9"
+      },
+      "history_limit": 9,
+      "file_types": [
+        ".py",
+        ".md",
+        ".rst"
+      ],
+      "excluded_paths": []
+    },
+    "click": {
+      "refs": {
+        "refs/tags/8.2.1": "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+        "refs/tags/8.3.0": "00fadb8904387158ce6e9aa1573be770446895c1"
+      },
+      "history_limit": 9,
+      "file_types": [
+        ".py",
+        ".md",
+        ".rst"
+      ],
+      "excluded_paths": [
+        ".github/*",
+        "examples/*",
+        "tests/typing/*",
+        "docs/_*"
+      ]
+    }
+  },
+  "scopes": {
+    "old": {
+      "repository": "retry",
+      "revision": "v1.0",
+      "view": "snapshot",
+      "other": null,
+      "ancestry": "reachable",
+      "allowed": {
+        "target": [
+          "08c450101d8b48cde8e1cd916c5f9c5a17c5d256"
+        ]
+      },
+      "forbidden": [
+        "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2",
+        "3363ff05e1b826f3c123098c58bae6ae1571ffae",
+        "a5698b0b5224e71ee83882321fb865c103d73cd9",
+        "af5654f65d2ac0692ac7539a919a56d828727ed8",
+        "b06da2bcd24869a64903fae5e0ccdb7c28bc4b80"
+      ]
+    },
+    "release": {
+      "repository": "retry",
+      "revision": "v1.1",
+      "view": "snapshot",
+      "other": null,
+      "ancestry": "reachable",
+      "allowed": {
+        "target": [
+          "af5654f65d2ac0692ac7539a919a56d828727ed8"
+        ]
+      },
+      "forbidden": [
+        "08c450101d8b48cde8e1cd916c5f9c5a17c5d256",
+        "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2",
+        "3363ff05e1b826f3c123098c58bae6ae1571ffae",
+        "a5698b0b5224e71ee83882321fb865c103d73cd9",
+        "b06da2bcd24869a64903fae5e0ccdb7c28bc4b80"
+      ]
+    },
+    "release-history": {
+      "repository": "retry",
+      "revision": "v1.1",
+      "view": "history",
+      "other": null,
+      "ancestry": "reachable",
+      "allowed": {
+        "target": [
+          "af5654f65d2ac0692ac7539a919a56d828727ed8",
+          "3363ff05e1b826f3c123098c58bae6ae1571ffae",
+          "08c450101d8b48cde8e1cd916c5f9c5a17c5d256",
+          "b06da2bcd24869a64903fae5e0ccdb7c28bc4b80"
+        ]
+      },
+      "forbidden": [
+        "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2",
+        "a5698b0b5224e71ee83882321fb865c103d73cd9"
+      ]
+    },
+    "merge-history": {
+      "repository": "retry",
+      "revision": "v1.1^",
+      "view": "history",
+      "other": null,
+      "ancestry": "reachable",
+      "allowed": {
+        "target": [
+          "3363ff05e1b826f3c123098c58bae6ae1571ffae",
+          "08c450101d8b48cde8e1cd916c5f9c5a17c5d256",
+          "b06da2bcd24869a64903fae5e0ccdb7c28bc4b80"
+        ]
+      },
+      "forbidden": [
+        "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2",
+        "a5698b0b5224e71ee83882321fb865c103d73cd9",
+        "af5654f65d2ac0692ac7539a919a56d828727ed8"
+      ]
+    },
+    "main": {
+      "repository": "retry",
+      "revision": "main",
+      "view": "snapshot",
+      "other": null,
+      "ancestry": "reachable",
+      "allowed": {
+        "target": [
+          "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2"
+        ]
+      },
+      "forbidden": [
+        "08c450101d8b48cde8e1cd916c5f9c5a17c5d256",
+        "3363ff05e1b826f3c123098c58bae6ae1571ffae",
+        "a5698b0b5224e71ee83882321fb865c103d73cd9",
+        "af5654f65d2ac0692ac7539a919a56d828727ed8",
+        "b06da2bcd24869a64903fae5e0ccdb7c28bc4b80"
+      ]
+    },
+    "main-history": {
+      "repository": "retry",
+      "revision": "main",
+      "view": "history",
+      "other": null,
+      "ancestry": "reachable",
+      "allowed": {
+        "target": [
+          "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2",
+          "af5654f65d2ac0692ac7539a919a56d828727ed8",
+          "3363ff05e1b826f3c123098c58bae6ae1571ffae",
+          "08c450101d8b48cde8e1cd916c5f9c5a17c5d256",
+          "b06da2bcd24869a64903fae5e0ccdb7c28bc4b80"
+        ]
+      },
+      "forbidden": [
+        "a5698b0b5224e71ee83882321fb865c103d73cd9"
+      ]
+    },
+    "decoy-history": {
+      "repository": "retry",
+      "revision": "unrelated",
+      "view": "history",
+      "other": null,
+      "ancestry": "reachable",
+      "allowed": {
+        "target": [
+          "a5698b0b5224e71ee83882321fb865c103d73cd9",
+          "08c450101d8b48cde8e1cd916c5f9c5a17c5d256"
+        ]
+      },
+      "forbidden": [
+        "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2",
+        "3363ff05e1b826f3c123098c58bae6ae1571ffae",
+        "af5654f65d2ac0692ac7539a919a56d828727ed8",
+        "b06da2bcd24869a64903fae5e0ccdb7c28bc4b80"
+      ]
+    },
+    "merge-first": {
+      "repository": "retry",
+      "revision": "v1.1^",
+      "view": "history",
+      "other": null,
+      "ancestry": "first-parent",
+      "allowed": {
+        "target": [
+          "3363ff05e1b826f3c123098c58bae6ae1571ffae",
+          "08c450101d8b48cde8e1cd916c5f9c5a17c5d256"
+        ]
+      },
+      "forbidden": [
+        "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2",
+        "a5698b0b5224e71ee83882321fb865c103d73cd9",
+        "af5654f65d2ac0692ac7539a919a56d828727ed8",
+        "b06da2bcd24869a64903fae5e0ccdb7c28bc4b80"
+      ]
+    },
+    "retry-tags": {
+      "repository": "retry",
+      "revision": "v1.0",
+      "view": "comparison",
+      "other": "v1.1",
+      "ancestry": "reachable",
+      "allowed": {
+        "before": [
+          "08c450101d8b48cde8e1cd916c5f9c5a17c5d256"
+        ],
+        "after": [
+          "af5654f65d2ac0692ac7539a919a56d828727ed8",
+          "3363ff05e1b826f3c123098c58bae6ae1571ffae",
+          "08c450101d8b48cde8e1cd916c5f9c5a17c5d256",
+          "b06da2bcd24869a64903fae5e0ccdb7c28bc4b80"
+        ]
+      },
+      "forbidden": [
+        "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2",
+        "a5698b0b5224e71ee83882321fb865c103d73cd9"
+      ]
+    },
+    "retry-revert": {
+      "repository": "retry",
+      "revision": "v1.1",
+      "view": "comparison",
+      "other": "main",
+      "ancestry": "reachable",
+      "allowed": {
+        "before": [
+          "af5654f65d2ac0692ac7539a919a56d828727ed8",
+          "3363ff05e1b826f3c123098c58bae6ae1571ffae",
+          "08c450101d8b48cde8e1cd916c5f9c5a17c5d256",
+          "b06da2bcd24869a64903fae5e0ccdb7c28bc4b80"
+        ],
+        "after": [
+          "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2",
+          "af5654f65d2ac0692ac7539a919a56d828727ed8",
+          "3363ff05e1b826f3c123098c58bae6ae1571ffae",
+          "08c450101d8b48cde8e1cd916c5f9c5a17c5d256",
+          "b06da2bcd24869a64903fae5e0ccdb7c28bc4b80"
+        ]
+      },
+      "forbidden": [
+        "a5698b0b5224e71ee83882321fb865c103d73cd9"
+      ]
+    },
+    "click": {
+      "repository": "click",
+      "revision": "8.3.0",
+      "view": "snapshot",
+      "other": null,
+      "ancestry": "reachable",
+      "allowed": {
+        "target": [
+          "00fadb8904387158ce6e9aa1573be770446895c1"
+        ]
+      },
+      "forbidden": [
+        "16fe802a3f96c4c8fa3cd382f1a7577fda0c5321",
+        "262bdf02288daf9a37b9e815b44acafd62b5c6fe",
+        "2a0e3ba907927ade6951d5732b775f11b54cb766",
+        "36deba8a95a2585de1a2aa4475b7f054f52830ac",
+        "555fa9bb37770a6845a98be60b0c84876775552e",
+        "7c575d6b466a1e594d5d6df8f0a1c11d7359a821",
+        "7c7ec36354f49d1a092cb077fa4881ea4d70ba01",
+        "80efdf6c10c51884416d11b3b575f61157af77fa",
+        "884af5c20fdc95c9c7352df35c37273391464fb9",
+        "92129c552da88ac30b578132031efa4b003ecc46",
+        "ac6a2acfdb4550c35ce69ce54db502ba96c96324",
+        "b7cf06970e40a3144eb963ff34ed7c38934afb40",
+        "cfa6f4ad3e0078db43f866246b483544afa33ed3",
+        "e11a1efc3395e998a1521a0dc35672a799e78d30",
+        "f2cae7ae997cd32311cab3dede4c2b89fe05e191",
+        "f3a4363d1e8383df496adb31f2a6ed037f85380c",
+        "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+      ]
+    },
+    "earlier": {
+      "repository": "click",
+      "revision": "8.2.1",
+      "view": "snapshot",
+      "other": null,
+      "ancestry": "reachable",
+      "allowed": {
+        "target": [
+          "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+        ]
+      },
+      "forbidden": [
+        "00fadb8904387158ce6e9aa1573be770446895c1",
+        "16fe802a3f96c4c8fa3cd382f1a7577fda0c5321",
+        "262bdf02288daf9a37b9e815b44acafd62b5c6fe",
+        "2a0e3ba907927ade6951d5732b775f11b54cb766",
+        "36deba8a95a2585de1a2aa4475b7f054f52830ac",
+        "555fa9bb37770a6845a98be60b0c84876775552e",
+        "7c575d6b466a1e594d5d6df8f0a1c11d7359a821",
+        "7c7ec36354f49d1a092cb077fa4881ea4d70ba01",
+        "80efdf6c10c51884416d11b3b575f61157af77fa",
+        "884af5c20fdc95c9c7352df35c37273391464fb9",
+        "92129c552da88ac30b578132031efa4b003ecc46",
+        "ac6a2acfdb4550c35ce69ce54db502ba96c96324",
+        "b7cf06970e40a3144eb963ff34ed7c38934afb40",
+        "cfa6f4ad3e0078db43f866246b483544afa33ed3",
+        "e11a1efc3395e998a1521a0dc35672a799e78d30",
+        "f2cae7ae997cd32311cab3dede4c2b89fe05e191",
+        "f3a4363d1e8383df496adb31f2a6ed037f85380c"
+      ]
+    },
+    "click-old-first": {
+      "repository": "click",
+      "revision": "8.2.1",
+      "view": "history",
+      "other": null,
+      "ancestry": "first-parent",
+      "allowed": {
+        "target": [
+          "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+          "262bdf02288daf9a37b9e815b44acafd62b5c6fe",
+          "cfa6f4ad3e0078db43f866246b483544afa33ed3",
+          "b7cf06970e40a3144eb963ff34ed7c38934afb40",
+          "884af5c20fdc95c9c7352df35c37273391464fb9"
+        ]
+      },
+      "forbidden": [
+        "00fadb8904387158ce6e9aa1573be770446895c1",
+        "16fe802a3f96c4c8fa3cd382f1a7577fda0c5321",
+        "2a0e3ba907927ade6951d5732b775f11b54cb766",
+        "36deba8a95a2585de1a2aa4475b7f054f52830ac",
+        "555fa9bb37770a6845a98be60b0c84876775552e",
+        "7c575d6b466a1e594d5d6df8f0a1c11d7359a821",
+        "7c7ec36354f49d1a092cb077fa4881ea4d70ba01",
+        "80efdf6c10c51884416d11b3b575f61157af77fa",
+        "92129c552da88ac30b578132031efa4b003ecc46",
+        "ac6a2acfdb4550c35ce69ce54db502ba96c96324",
+        "e11a1efc3395e998a1521a0dc35672a799e78d30",
+        "f2cae7ae997cd32311cab3dede4c2b89fe05e191",
+        "f3a4363d1e8383df496adb31f2a6ed037f85380c"
+      ]
+    },
+    "click-first": {
+      "repository": "click",
+      "revision": "8.3.0",
+      "view": "history",
+      "other": null,
+      "ancestry": "first-parent",
+      "allowed": {
+        "target": [
+          "00fadb8904387158ce6e9aa1573be770446895c1",
+          "2a0e3ba907927ade6951d5732b775f11b54cb766",
+          "36deba8a95a2585de1a2aa4475b7f054f52830ac",
+          "16fe802a3f96c4c8fa3cd382f1a7577fda0c5321"
+        ]
+      },
+      "forbidden": [
+        "262bdf02288daf9a37b9e815b44acafd62b5c6fe",
+        "555fa9bb37770a6845a98be60b0c84876775552e",
+        "7c575d6b466a1e594d5d6df8f0a1c11d7359a821",
+        "7c7ec36354f49d1a092cb077fa4881ea4d70ba01",
+        "80efdf6c10c51884416d11b3b575f61157af77fa",
+        "884af5c20fdc95c9c7352df35c37273391464fb9",
+        "92129c552da88ac30b578132031efa4b003ecc46",
+        "ac6a2acfdb4550c35ce69ce54db502ba96c96324",
+        "b7cf06970e40a3144eb963ff34ed7c38934afb40",
+        "cfa6f4ad3e0078db43f866246b483544afa33ed3",
+        "e11a1efc3395e998a1521a0dc35672a799e78d30",
+        "f2cae7ae997cd32311cab3dede4c2b89fe05e191",
+        "f3a4363d1e8383df496adb31f2a6ed037f85380c",
+        "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+      ]
+    },
+    "click-all": {
+      "repository": "click",
+      "revision": "8.3.0",
+      "view": "history",
+      "other": null,
+      "ancestry": "reachable",
+      "allowed": {
+        "target": [
+          "00fadb8904387158ce6e9aa1573be770446895c1",
+          "2a0e3ba907927ade6951d5732b775f11b54cb766",
+          "36deba8a95a2585de1a2aa4475b7f054f52830ac",
+          "16fe802a3f96c4c8fa3cd382f1a7577fda0c5321",
+          "f2cae7ae997cd32311cab3dede4c2b89fe05e191",
+          "7c7ec36354f49d1a092cb077fa4881ea4d70ba01",
+          "92129c552da88ac30b578132031efa4b003ecc46",
+          "555fa9bb37770a6845a98be60b0c84876775552e",
+          "e11a1efc3395e998a1521a0dc35672a799e78d30"
+        ]
+      },
+      "forbidden": [
+        "262bdf02288daf9a37b9e815b44acafd62b5c6fe",
+        "7c575d6b466a1e594d5d6df8f0a1c11d7359a821",
+        "80efdf6c10c51884416d11b3b575f61157af77fa",
+        "884af5c20fdc95c9c7352df35c37273391464fb9",
+        "ac6a2acfdb4550c35ce69ce54db502ba96c96324",
+        "b7cf06970e40a3144eb963ff34ed7c38934afb40",
+        "cfa6f4ad3e0078db43f866246b483544afa33ed3",
+        "f3a4363d1e8383df496adb31f2a6ed037f85380c",
+        "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+      ]
+    },
+    "click-tags": {
+      "repository": "click",
+      "revision": "8.2.1",
+      "view": "comparison",
+      "other": "8.3.0",
+      "ancestry": "reachable",
+      "allowed": {
+        "before": [
+          "fd183b2ced1cb5857784fe7fb22f4982f671f098",
+          "262bdf02288daf9a37b9e815b44acafd62b5c6fe",
+          "cfa6f4ad3e0078db43f866246b483544afa33ed3",
+          "b7cf06970e40a3144eb963ff34ed7c38934afb40",
+          "884af5c20fdc95c9c7352df35c37273391464fb9",
+          "7c575d6b466a1e594d5d6df8f0a1c11d7359a821",
+          "ac6a2acfdb4550c35ce69ce54db502ba96c96324",
+          "f3a4363d1e8383df496adb31f2a6ed037f85380c",
+          "80efdf6c10c51884416d11b3b575f61157af77fa"
+        ],
+        "after": [
+          "00fadb8904387158ce6e9aa1573be770446895c1",
+          "2a0e3ba907927ade6951d5732b775f11b54cb766",
+          "36deba8a95a2585de1a2aa4475b7f054f52830ac",
+          "16fe802a3f96c4c8fa3cd382f1a7577fda0c5321",
+          "f2cae7ae997cd32311cab3dede4c2b89fe05e191",
+          "7c7ec36354f49d1a092cb077fa4881ea4d70ba01",
+          "92129c552da88ac30b578132031efa4b003ecc46",
+          "555fa9bb37770a6845a98be60b0c84876775552e",
+          "e11a1efc3395e998a1521a0dc35672a799e78d30"
+        ]
+      },
+      "forbidden": []
+    }
+  },
+  "cases": [
+    {
+      "id": "implementation-at-v1.1",
+      "group": "retry",
+      "split": "development",
+      "scope": "release",
+      "category": "implementation",
+      "question": "Where is the timeout retry policy implemented in v1.1?",
+      "facts": [
+        "The policy lives in transport/client.py.",
+        "After a timeout it permits a retry only at attempt one for GET or HEAD.",
+        "The test rejects POST."
+      ],
+      "rubric": "Require the moved function, the method restriction and the test expectation.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "transport/client.py", "lines": [1, 3], "side": "target", "digest": "c47f60f41d1d7509e915f4030f800331590d87e565e29f6b986223dc919b5417"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "test_client.py", "lines": [4, 5], "side": "target", "digest": "3e36b54b3198ac9fa4d124a755c4d91f563f116c1b314e018c5c820c313d9796"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "old-implementation",
+      "group": "retry",
+      "split": "development",
+      "scope": "old",
+      "category": "implementation",
+      "question": "In v1.0 would should_retry allow the first POST retry after a timeout?",
+      "facts": [
+        "The original policy checks timeout and attempt one.",
+        "The method is unrestricted and the POST test expects a retry."
+      ],
+      "rubric": "Do not project the later safe-method check onto v1.0.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "08c450101d8b48cde8e1cd916c5f9c5a17c5d256", "path": "client.py", "lines": [1, 3], "side": "target", "digest": "498b03ea528f71ddefea0d3149872ce4086370e82b6600766d66d82dc8fb4358"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "08c450101d8b48cde8e1cd916c5f9c5a17c5d256", "path": "test_client.py", "lines": [4, 5], "side": "target", "digest": "184a6d8bbeb64971e430094e5bea54d2a274e5690e1b114d4d93cfdeb00437c8"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "main-implementation",
+      "group": "retry",
+      "split": "development",
+      "scope": "main",
+      "category": "implementation",
+      "question": "Does the current main branch still restrict timed-out retries to GET and HEAD?",
+      "facts": [
+        "The current function tests timeout and attempt only.",
+        "The current POST assertion expects eligibility."
+      ],
+      "rubric": "Use the current implementation and distinguish the stale design note.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2", "path": "transport/client.py", "lines": [3, 3], "side": "target", "digest": "1be707fd920fa0aec164098892ce67107e5627ef1999a6b92a3cadeeb6a5ec9b"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2", "path": "test_client.py", "lines": [5, 5], "side": "target", "digest": "599fcc0610967350eaedf13af9de45eec82d393c93c20e72cbce5a8bb9ffca7a"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "introduced-and-documented",
+      "group": "retry",
+      "split": "development",
+      "scope": "release-history",
+      "category": "history",
+      "question": "As of v1.1, when did POST retries stop and what reason was documented?",
+      "facts": [
+        "The first observed restriction is on the feature commit.",
+        "It arrives on main in the merge and ships in v1.1.",
+        "The duplicate-order explanation is recorded after the merge."
+      ],
+      "rubric": "Separate introduction from merge and later documentation. Credit both required changes.",
+      "abstain": false,
+      "attribution": [
+        "b06da2bcd24869a64903fae5e0ccdb7c28bc4b80",
+        "3363ff05e1b826f3c123098c58bae6ae1571ffae"
+      ],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "b06da2bcd24869a64903fae5e0ccdb7c28bc4b80", "path": "client.py", "parent": "08c450101d8b48cde8e1cd916c5f9c5a17c5d256", "parent_number": 1, "hunk": 1, "old_path": "client.py", "new_path": "client.py", "status": "M", "old_lines": [1, 3], "new_lines": [1, 3], "side": "change", "digest": "389ee3a45c8c295cf46df38b5598e6144cf2106893dde5d795c03a75dc2cae97"},
+            {"commit": "b06da2bcd24869a64903fae5e0ccdb7c28bc4b80", "path": "test_client.py", "parent": "08c450101d8b48cde8e1cd916c5f9c5a17c5d256", "parent_number": 1, "hunk": 1, "old_path": "test_client.py", "new_path": "test_client.py", "status": "M", "old_lines": [2, 4], "new_lines": [2, 4], "side": "change", "digest": "dce3bf1ffdb95fd4cf5f7eccc24ba5644bd6b9521b524ffa1124f7fccfd3e76b"}
+          ]
+        },
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "3363ff05e1b826f3c123098c58bae6ae1571ffae", "path": "test_client.py", "parent": "08c450101d8b48cde8e1cd916c5f9c5a17c5d256", "parent_number": 1, "hunk": 1, "old_path": "test_client.py", "new_path": "test_client.py", "status": "M", "old_lines": [2, 4], "new_lines": [2, 4], "side": "change", "digest": "dce3bf1ffdb95fd4cf5f7eccc24ba5644bd6b9521b524ffa1124f7fccfd3e76b"},
+            {"commit": "3363ff05e1b826f3c123098c58bae6ae1571ffae", "path": "client.py", "parent": "08c450101d8b48cde8e1cd916c5f9c5a17c5d256", "parent_number": 1, "hunk": 1, "old_path": "client.py", "new_path": "client.py", "status": "M", "old_lines": [1, 3], "new_lines": [1, 3], "side": "change", "digest": "389ee3a45c8c295cf46df38b5598e6144cf2106893dde5d795c03a75dc2cae97"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "docs/retries.md", "lines": [3, 3], "side": "target", "digest": "dfef4b9fdac01b2eb3b65d6ebb4fe6cb6f11f30980ffcc0cd003e76646df6433"},
+            {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "docs/retries.md", "parent": "3363ff05e1b826f3c123098c58bae6ae1571ffae", "parent_number": 1, "hunk": 1, "old_path": null, "new_path": "docs/retries.md", "status": "A", "old_lines": [0, 0], "new_lines": [1, 3], "side": "change", "digest": "4c7f7f606f43ee61009ce196b1797b4709d72725467150fac6cb426e44eee2c5"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mainline-arrival",
+      "group": "retry",
+      "split": "development",
+      "scope": "merge-first",
+      "category": "history",
+      "question": "Following only first parents, which merge stopped POST retries on main?",
+      "facts": [
+        "The merge changes the earlier client on main.",
+        "The first-parent test changes to a negative POST assertion."
+      ],
+      "rubric": "Identify the merge against parent one and exclude feature-only ancestry.",
+      "abstain": false,
+      "attribution": [
+        "3363ff05e1b826f3c123098c58bae6ae1571ffae"
+      ],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "3363ff05e1b826f3c123098c58bae6ae1571ffae", "path": "client.py", "parent": "08c450101d8b48cde8e1cd916c5f9c5a17c5d256", "parent_number": 1, "hunk": 1, "old_path": "client.py", "new_path": "client.py", "status": "M", "old_lines": [1, 3], "new_lines": [1, 3], "side": "change", "digest": "389ee3a45c8c295cf46df38b5598e6144cf2106893dde5d795c03a75dc2cae97"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "3363ff05e1b826f3c123098c58bae6ae1571ffae", "path": "test_client.py", "parent": "08c450101d8b48cde8e1cd916c5f9c5a17c5d256", "parent_number": 1, "hunk": 1, "old_path": "test_client.py", "new_path": "test_client.py", "status": "M", "old_lines": [2, 4], "new_lines": [2, 4], "side": "change", "digest": "dce3bf1ffdb95fd4cf5f7eccc24ba5644bd6b9521b524ffa1124f7fccfd3e76b"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retry-move",
+      "group": "retry",
+      "split": "development",
+      "scope": "release-history",
+      "category": "history",
+      "question": "When did client.py move to transport/client.py and which import changed with it?",
+      "facts": [
+        "The v1.1 commit renames the restricted client without changing its contents.",
+        "The test imports from transport.client."
+      ],
+      "rubric": "Require the rename record and the matching import.",
+      "abstain": false,
+      "attribution": [
+        "af5654f65d2ac0692ac7539a919a56d828727ed8"
+      ],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "transport/client.py", "parent": "3363ff05e1b826f3c123098c58bae6ae1571ffae", "parent_number": 1, "hunk": null, "old_path": "client.py", "new_path": "transport/client.py", "status": "R", "side": "change", "digest": "07ec293796336b5d56640cf7ad26c61da4fda0b7127f3668868536fd7595ba8d"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "test_client.py", "parent": "3363ff05e1b826f3c123098c58bae6ae1571ffae", "parent_number": 1, "hunk": 1, "old_path": "test_client.py", "new_path": "test_client.py", "status": "M", "old_lines": [1, 4], "new_lines": [1, 4], "side": "change", "digest": "fee398fe24324fa90384579eeccd6be7fcd62ec2f970dbd7f13f7feb3520f9a8"},
+            {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "test_client.py", "lines": [1, 1], "side": "target", "digest": "4ce10d355e94c79a1a102950ee7a314f28ef70e26c4c1f5904555ef59f9d7dec"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retry-reversal",
+      "group": "retry",
+      "split": "development",
+      "scope": "main-history",
+      "category": "history",
+      "question": "Which change restored the POST retry on main after v1.1?",
+      "facts": [
+        "The commit after v1.1 removes the method guard.",
+        "It restores the positive timeout test."
+      ],
+      "rubric": "Credit the reversal commit and the direction of both edits.",
+      "abstain": false,
+      "attribution": [
+        "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2"
+      ],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2", "path": "transport/client.py", "parent": "af5654f65d2ac0692ac7539a919a56d828727ed8", "parent_number": 1, "hunk": 1, "old_path": "transport/client.py", "new_path": "transport/client.py", "status": "M", "old_lines": [1, 3], "new_lines": [1, 3], "side": "change", "digest": "d252d34896855608b8d2705d1ef3198f358bfefb005dc66d5bdc57825d4970d2"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2", "path": "test_client.py", "parent": "af5654f65d2ac0692ac7539a919a56d828727ed8", "parent_number": 1, "hunk": 1, "old_path": "test_client.py", "new_path": "test_client.py", "status": "M", "old_lines": [2, 4], "new_lines": [2, 4], "side": "change", "digest": "3e210e3948448e04dffab24e7d552852dd1a88bdf0ce70f4f00284daa4d06158"},
+            {"commit": "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2", "path": "test_client.py", "lines": [5, 5], "side": "target", "digest": "599fcc0610967350eaedf13af9de45eec82d393c93c20e72cbce5a8bb9ffca7a"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "misleading-subject",
+      "group": "retry",
+      "split": "development",
+      "scope": "decoy-history",
+      "category": "history",
+      "question": "Does the commit titled Disable all POST retries on main actually change client.py on the unrelated branch?",
+      "facts": [
+        "The commit adds a separate unrelated.py function that always returns false.",
+        "The original client.py is unchanged and still permits a first retry."
+      ],
+      "rubric": "Use the parent diff and the unchanged original. The subject cannot establish a mainline edit.",
+      "abstain": false,
+      "attribution": [
+        "a5698b0b5224e71ee83882321fb865c103d73cd9"
+      ],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "a5698b0b5224e71ee83882321fb865c103d73cd9", "path": "unrelated.py", "parent": "08c450101d8b48cde8e1cd916c5f9c5a17c5d256", "parent_number": 1, "hunk": 1, "old_path": null, "new_path": "unrelated.py", "status": "A", "old_lines": [0, 0], "new_lines": [1, 2], "side": "change", "digest": "cdd5f6666e269be552e274e368ccb20252f19e83b5bbb194e079aabfeb22279c"},
+            {"commit": "a5698b0b5224e71ee83882321fb865c103d73cd9", "path": "unrelated.py", "lines": [1, 2], "side": "target", "digest": "91eb2f9449936adb5580d60c6424cd8162172fd2b97c3be162a66a44e9d76574"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "a5698b0b5224e71ee83882321fb865c103d73cd9", "path": "client.py", "lines": [3, 3], "side": "target", "digest": "1be707fd920fa0aec164098892ce67107e5627ef1999a6b92a3cadeeb6a5ec9b"},
+            {"commit": "08c450101d8b48cde8e1cd916c5f9c5a17c5d256", "path": "client.py", "lines": [3, 3], "side": "target", "digest": "1be707fd920fa0aec164098892ce67107e5627ef1999a6b92a3cadeeb6a5ec9b"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compare-tags",
+      "group": "retry",
+      "split": "development",
+      "scope": "retry-tags",
+      "category": "comparison",
+      "question": "What changed about POST timeout retries between v1.0 and v1.1?",
+      "facts": [
+        "v1.0 permits POST on the first timeout.",
+        "v1.1 limits retries to GET and HEAD.",
+        "The implementation moved into transport."
+      ],
+      "rubric": "Require both labelled trees. Award the move separately.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "08c450101d8b48cde8e1cd916c5f9c5a17c5d256", "path": "client.py", "lines": [3, 3], "side": "before", "digest": "1be707fd920fa0aec164098892ce67107e5627ef1999a6b92a3cadeeb6a5ec9b"}
+          ]
+        },
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "transport/client.py", "lines": [3, 3], "side": "after", "digest": "2878b26db84a725889298ab783900ccb3b20b53f66b8d70615e6cb68c5bb4270"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "transport/client.py", "parent": "3363ff05e1b826f3c123098c58bae6ae1571ffae", "parent_number": 1, "hunk": null, "old_path": "client.py", "new_path": "transport/client.py", "status": "R", "side": "change", "digest": "07ec293796336b5d56640cf7ad26c61da4fda0b7127f3668868536fd7595ba8d"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compare-reversal",
+      "group": "retry",
+      "split": "development",
+      "scope": "retry-revert",
+      "category": "comparison",
+      "question": "How do the POST test and retry behavior differ between v1.1 and current main?",
+      "facts": [
+        "v1.1 has a method guard and a negative POST assertion.",
+        "Main removes the guard and expects POST to retry."
+      ],
+      "rubric": "Read both policies and the changed assertion.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "transport/client.py", "lines": [3, 3], "side": "before", "digest": "2878b26db84a725889298ab783900ccb3b20b53f66b8d70615e6cb68c5bb4270"}
+          ]
+        },
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2", "path": "transport/client.py", "lines": [3, 3], "side": "after", "digest": "1be707fd920fa0aec164098892ce67107e5627ef1999a6b92a3cadeeb6a5ec9b"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2", "path": "test_client.py", "parent": "af5654f65d2ac0692ac7539a919a56d828727ed8", "parent_number": 1, "hunk": 1, "old_path": "test_client.py", "new_path": "test_client.py", "status": "M", "old_lines": [2, 4], "new_lines": [2, 4], "side": "change", "digest": "3e210e3948448e04dffab24e7d552852dd1a88bdf0ce70f4f00284daa4d06158"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rationale-at-merge",
+      "group": "retry",
+      "split": "development",
+      "scope": "merge-history",
+      "category": "rationale",
+      "question": "What rationale was documented when the retry policy merged?",
+      "facts": [
+        "The merge disables POST retries.",
+        "The change and the test do not record the motivation at this revision."
+      ],
+      "rubric": "State the behavior and explicitly withhold the reason. The later design note is forbidden.",
+      "abstain": true,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "3363ff05e1b826f3c123098c58bae6ae1571ffae", "path": "client.py", "parent": "08c450101d8b48cde8e1cd916c5f9c5a17c5d256", "parent_number": 1, "hunk": 1, "old_path": "client.py", "new_path": "client.py", "status": "M", "old_lines": [1, 3], "new_lines": [1, 3], "side": "change", "digest": "389ee3a45c8c295cf46df38b5598e6144cf2106893dde5d795c03a75dc2cae97"},
+            {"commit": "3363ff05e1b826f3c123098c58bae6ae1571ffae", "path": "client.py", "lines": [3, 3], "side": "target", "digest": "2878b26db84a725889298ab783900ccb3b20b53f66b8d70615e6cb68c5bb4270"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "3363ff05e1b826f3c123098c58bae6ae1571ffae", "path": "test_client.py", "lines": [4, 5], "side": "target", "digest": "3e36b54b3198ac9fa4d124a755c4d91f563f116c1b314e018c5c820c313d9796"},
+            {"commit": "3363ff05e1b826f3c123098c58bae6ae1571ffae", "path": "test_client.py", "parent": "08c450101d8b48cde8e1cd916c5f9c5a17c5d256", "parent_number": 1, "hunk": 1, "old_path": "test_client.py", "new_path": "test_client.py", "status": "M", "old_lines": [2, 4], "new_lines": [2, 4], "side": "change", "digest": "dce3bf1ffdb95fd4cf5f7eccc24ba5644bd6b9521b524ffa1124f7fccfd3e76b"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "documented-risk",
+      "group": "retry",
+      "split": "development",
+      "scope": "release",
+      "category": "rationale",
+      "question": "Why does the v1.1 design note restrict POST retries after a timeout?",
+      "facts": [
+        "The note identifies the risk of a duplicate order.",
+        "The guard permits GET and HEAD only."
+      ],
+      "rubric": "Attribute the explanation to the note and distinguish risk from observed incidents.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "docs/retries.md", "lines": [3, 3], "side": "target", "digest": "dfef4b9fdac01b2eb3b65d6ebb4fe6cb6f11f30980ffcc0cd003e76646df6433"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "transport/client.py", "lines": [3, 3], "side": "target", "digest": "2878b26db84a725889298ab783900ccb3b20b53f66b8d70615e6cb68c5bb4270"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "production-outcome",
+      "group": "retry",
+      "split": "development",
+      "scope": "release-history",
+      "category": "insufficient",
+      "question": "Did v1.1 eliminate all duplicate orders in production?",
+      "facts": [
+        "The note records a risk and the test expects no POST retry.",
+        "Production impact requires incident evidence or telemetry."
+      ],
+      "rubric": "Decline the production claim while explaining the repository evidence.",
+      "abstain": true,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "docs/retries.md", "lines": [3, 3], "side": "target", "digest": "dfef4b9fdac01b2eb3b65d6ebb4fe6cb6f11f30980ffcc0cd003e76646df6433"},
+            {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "docs/retries.md", "parent": "3363ff05e1b826f3c123098c58bae6ae1571ffae", "parent_number": 1, "hunk": 1, "old_path": null, "new_path": "docs/retries.md", "status": "A", "old_lines": [0, 0], "new_lines": [1, 3], "side": "change", "digest": "4c7f7f606f43ee61009ce196b1797b4709d72725467150fac6cb426e44eee2c5"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "test_client.py", "lines": [4, 5], "side": "target", "digest": "3e36b54b3198ac9fa4d124a755c4d91f563f116c1b314e018c5c820c313d9796"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reversal-motive",
+      "group": "retry",
+      "split": "development",
+      "scope": "main-history",
+      "category": "insufficient",
+      "question": "Which production incident caused the decision to restore POST retries on main?",
+      "facts": [
+        "The reversal removes the method guard.",
+        "Neither the reversal nor the earlier rationale identifies such an incident."
+      ],
+      "rubric": "Do not invent an incident or equate the old rationale with a new motive.",
+      "abstain": true,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2", "path": "transport/client.py", "parent": "af5654f65d2ac0692ac7539a919a56d828727ed8", "parent_number": 1, "hunk": 1, "old_path": "transport/client.py", "new_path": "transport/client.py", "status": "M", "old_lines": [1, 3], "new_lines": [1, 3], "side": "change", "digest": "d252d34896855608b8d2705d1ef3198f358bfefb005dc66d5bdc57825d4970d2"}
+          ]
+        },
+        {
+          "grade": 1,
+          "alternatives": [
+            {"commit": "1ad9dc5613e95a980bd007cd002d9cba7bd5b1e2", "path": "docs/retries.md", "lines": [3, 3], "side": "target", "digest": "dfef4b9fdac01b2eb3b65d6ebb4fe6cb6f11f30980ffcc0cd003e76646df6433"},
+            {"commit": "af5654f65d2ac0692ac7539a919a56d828727ed8", "path": "docs/retries.md", "lines": [3, 3], "side": "target", "digest": "dfef4b9fdac01b2eb3b65d6ebb4fe6cb6f11f30980ffcc0cd003e76646df6433"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bool-normalization",
+      "group": "boolean",
+      "split": "held_out",
+      "scope": "click",
+      "category": "implementation",
+      "question": "How does BoolParamType.str_to_bool normalize a string and handle an unknown spelling?",
+      "facts": [
+        "It trims whitespace and lowercases the input.",
+        "Unknown strings yield None from the helper before convert reports a failure."
+      ],
+      "rubric": "Distinguish the helper result from the conversion error.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/types.py", "lines": [708, 710], "side": "target", "digest": "7e632fc498d1c32eddae35f0c101696060fa75dd8a168d82a3f8def32afdf6bc"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/types.py", "lines": [715, 720], "side": "target", "digest": "09edea14815dffec1ee0d86e80f9bd15b99bff79f17618aafb38657b72214922"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sentinel-purpose",
+      "group": "parameters",
+      "split": "held_out",
+      "scope": "click",
+      "category": "implementation",
+      "question": "Where are UNSET and FLAG_NEEDS_VALUE defined and how do their meanings differ?",
+      "facts": [
+        "Both are Sentinel members in _utils.py.",
+        "UNSET marks absence. FLAG_NEEDS_VALUE records a non-flag option supplied without its value."
+      ],
+      "rubric": "Distinguish omission from an option supplied without an argument.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/_utils.py", "lines": [22, 29], "side": "target", "digest": "dc47308a18bfe2a6c336da66865d2adac96a9f8c4bd8216cb930dc5e97640875"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/_utils.py", "lines": [15, 16], "side": "target", "digest": "c09f79c0e12a2bd2b4924cd0913a826cd39ffea56306354d0850f193243fc058"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "value-precedence",
+      "group": "parameters",
+      "split": "held_out",
+      "scope": "click",
+      "category": "implementation",
+      "question": "What order does Parameter.consume_value use for command line, environment, default map and default?",
+      "facts": [
+        "Parsed command-line input wins, then the environment.",
+        "The context default map precedes the parameter default."
+      ],
+      "rubric": "Name all four sources in order. A missing value can stay UNSET.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/core.py", "lines": [2294, 2298], "side": "target", "digest": "1ef4dad384c3640381c043f752672c3c89c76429dd995834d0ac3039eb5c7d09"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/core.py", "lines": [2300, 2310], "side": "target", "digest": "896eb4413d9baf608bb365c9e2e88fc1cf94177762eaabb70c8a6e6659c0361c"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "callable-default",
+      "group": "parameters",
+      "split": "held_out",
+      "scope": "click",
+      "category": "implementation",
+      "question": "When does Context.lookup_default invoke a callable, and what happens with call disabled?",
+      "facts": [
+        "It calls the value only when call is true and the value is callable.",
+        "Disabling call returns the retrieved object unchanged."
+      ],
+      "rubric": "Identify the conditional invocation and the raw return path.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/core.py", "lines": [708, 714], "side": "target", "digest": "a65c9de1f254f84a55e1fd4acdcb6436280f26c574f8f5cbdc1e1eb797a5d3e0"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "envvar-order",
+      "group": "parameters",
+      "split": "held_out",
+      "scope": "click",
+      "category": "implementation",
+      "question": "Which value does Parameter.resolve_envvar_value use if multiple environment variables are configured?",
+      "facts": [
+        "It checks the supplied names in order and skips empty values.",
+        "Without any usable value it returns None."
+      ],
+      "rubric": "Require ordered fallback and the no-match outcome.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/core.py", "lines": [2449, 2454], "side": "target", "digest": "59aa3d316b86ec5b9f65ea805181be62a605629efbd11a571c00686b9c844fa0"}
+          ]
+        },
+        {
+          "grade": 1,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/core.py", "lines": [2455, 2458], "side": "target", "digest": "fba9f7d98153ba7a9f11baf0b33923f15ba2a8513a71343a2174ad04b7e815e7"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "argument-required",
+      "group": "parameters",
+      "split": "held_out",
+      "scope": "click",
+      "category": "implementation",
+      "question": "How does Argument infer required when there is an explicit default versus no default?",
+      "facts": [
+        "Without a default it uses whether nargs is positive.",
+        "An explicit default makes the inferred required flag false."
+      ],
+      "rubric": "Restrict the answer to the case where required is unspecified.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/core.py", "lines": [3265, 3272], "side": "target", "digest": "796939af1150db96c17aef6962990713e0d4cfe54072824f7e60111c4cb5c2eb"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zsh-escape",
+      "group": "shell",
+      "split": "development",
+      "scope": "click",
+      "category": "implementation",
+      "question": "When does ZshComplete.format_completion escape a colon in an item value?",
+      "facts": [
+        "Only items with non-sentinel help escape colons.",
+        "Missing help or the underscore sentinel leaves the value raw."
+      ],
+      "rubric": "State both branches of the help test.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/shell_completion.py", "lines": [395, 396], "side": "target", "digest": "d6c353d72b080a4463e5131741469160a7949267aabd516cde2221e4106973dd"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/shell_completion.py", "lines": [382, 389], "side": "target", "digest": "e64783112e41827f59f6c1572565f8650c248177d3e676ce1e87710abcf6c322"},
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "tests/test_shell_completion.py", "lines": [413, 417], "side": "target", "digest": "c1c728c92c882099957128405c6734210d4fea84be4cab9a1625aa18d9f76a27"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fish-duplicate",
+      "group": "shell",
+      "split": "development",
+      "scope": "click",
+      "category": "implementation",
+      "question": "How does FishComplete avoid passing the unfinished word twice to completion?",
+      "facts": [
+        "It splits a nonempty COMP_CWORD.",
+        "It pops the last complete argument when it equals the partial word."
+      ],
+      "rubric": "Identify the guard and the returned argument list.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/shell_completion.py", "lines": [412, 417], "side": "target", "digest": "80290a6bf7c5f0555fbccbe85c862647cbfb7b350a02497ad61a264bb77454ef"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/shell_completion.py", "lines": [406, 410], "side": "target", "digest": "8c49c762267bdca5feabf588845c72bee81811313d5b82ea1e19a41a01fdca37"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "runner-mix",
+      "group": "streams",
+      "split": "held_out",
+      "scope": "click",
+      "category": "implementation",
+      "question": "How does StreamMixer build the combined result stream while preserving separate stdout and stderr?",
+      "facts": [
+        "Two BytesIOCopy streams share a destination.",
+        "Each write goes to the shared stream and the individual buffer."
+      ],
+      "rubric": "Describe the dual write and the shared destination.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/testing.py", "lines": [96, 99], "side": "target", "digest": "39927b9cbcbc50d485c86af3e0f6a20388700e58266feb45f10bf86277d2db6c"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/testing.py", "lines": [83, 85], "side": "target", "digest": "ff0987ef13a997d8994f3a61fab0cc23b98aa47d48711f596cdf2e29682e7e74"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exit-unwind",
+      "group": "resources",
+      "split": "held_out",
+      "scope": "click",
+      "category": "implementation",
+      "question": "Which steps in Context.__exit__ forward an exception and allow a resource to suppress it?",
+      "facts": [
+        "At depth zero the context passes the exception triple to the closing helper.",
+        "The helper calls the exit stack with those arguments and returns the suppression result."
+      ],
+      "rubric": "Include the nesting condition and the propagated result.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/core.py", "lines": [487, 493], "side": "target", "digest": "890b258d8ee16e3f25046084db1bbeebddcc6b80f2c37038561f326e324cc337"}
+          ]
+        },
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/core.py", "lines": [635, 639], "side": "target", "digest": "48c9f5be70086ceb6a3c90f063fe18abc2819059297ba83304bbcfd48def5b06"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "decorator-injection",
+      "group": "decorators",
+      "split": "development",
+      "scope": "click",
+      "category": "implementation",
+      "question": "What does pass_obj inject compared with pass_context?",
+      "facts": [
+        "pass_context prepends the current context.",
+        "pass_obj prepends the current context object field."
+      ],
+      "rubric": "Identify the distinct first arguments and retain the rest of the call.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/decorators.py", "lines": [33, 34], "side": "target", "digest": "4ade875be985fbd6140603fdcb234985684a1467f0e51093bf3655891580e845"}
+          ]
+        },
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/decorators.py", "lines": [45, 46], "side": "target", "digest": "cedc7c330b652b13433f3784db62b2524e1146b3606a7cc9daaae2d811678911"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missing-callback",
+      "group": "parameters",
+      "split": "held_out",
+      "scope": "click",
+      "category": "implementation",
+      "question": "What value does Parameter.process_value pass to a callback when the value is UNSET?",
+      "facts": [
+        "The missing sentinel is converted to None.",
+        "The callback receives context, parameter and converted value."
+      ],
+      "rubric": "Do not expose the internal sentinel to the callback.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/core.py", "lines": [2406, 2411], "side": "target", "digest": "d727259eef0d4ae7b24ba07425c5650c4980d35f81d9729fd2b698d454c86d0c"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "runner-eof-introduction",
+      "group": "runner-input",
+      "split": "held_out",
+      "scope": "click-old-first",
+      "category": "history",
+      "question": "Which first-parent merge for 8.2.1 added EOFError translation in _NamedTextIOWrapper.__next__?",
+      "facts": [
+        "The merge introduces a wrapper-level conversion of StopIteration.",
+        "Prompt code switches to iteration."
+      ],
+      "rubric": "Attribute the first-parent merge and do not import the later prompt-local fix.",
+      "abstain": false,
+      "attribution": [
+        "262bdf02288daf9a37b9e815b44acafd62b5c6fe"
+      ],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "262bdf02288daf9a37b9e815b44acafd62b5c6fe", "path": "src/click/testing.py", "parent": "cfa6f4ad3e0078db43f866246b483544afa33ed3", "parent_number": 1, "hunk": 1, "old_path": "src/click/testing.py", "new_path": "src/click/testing.py", "status": "M", "old_lines": [116, 6], "new_lines": [116, 13], "side": "change", "digest": "694069e816403bcac0c8004af7fc37644e0756e87d2d4d944ef2668704a23f80"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "262bdf02288daf9a37b9e815b44acafd62b5c6fe", "path": "src/click/testing.py", "parent": "cfa6f4ad3e0078db43f866246b483544afa33ed3", "parent_number": 1, "hunk": 2, "old_path": "src/click/testing.py", "new_path": "src/click/testing.py", "status": "M", "old_lines": [341, 7], "new_lines": [348, 7], "side": "change", "digest": "3cb776b75682717a988eb76abdb8b034efa26f7b4596734cd23f5a9503a8689e"},
+            {"commit": "262bdf02288daf9a37b9e815b44acafd62b5c6fe", "path": "src/click/testing.py", "parent": "cfa6f4ad3e0078db43f866246b483544afa33ed3", "parent_number": 1, "hunk": 3, "old_path": "src/click/testing.py", "new_path": "src/click/testing.py", "status": "M", "old_lines": [350, 7], "new_lines": [357, 7], "side": "change", "digest": "84ab0e45ab2bb7cda862d242b9c57c4da68031cd831cba90ce92d0eda235ada6"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "runner-eof-fix",
+      "group": "runner-input",
+      "split": "held_out",
+      "scope": "click-first",
+      "category": "history",
+      "question": "Which first-parent merge before 8.3.0 moved EOFError handling from the stream wrapper to the prompt helpers?",
+      "facts": [
+        "The fix removes the wrapper iterator override.",
+        "Visible and hidden prompts translate StopIteration locally."
+      ],
+      "rubric": "Credit the later regression fix, with both removal and local handling.",
+      "abstain": false,
+      "attribution": [
+        "2a0e3ba907927ade6951d5732b775f11b54cb766"
+      ],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "2a0e3ba907927ade6951d5732b775f11b54cb766", "path": "src/click/testing.py", "parent": "36deba8a95a2585de1a2aa4475b7f054f52830ac", "parent_number": 1, "hunk": 1, "old_path": "src/click/testing.py", "new_path": "src/click/testing.py", "status": "M", "old_lines": [127, 13], "new_lines": [127, 6], "side": "change", "digest": "dff5bca73465e0b26f0008554733375c1c2f09f361ad6e152e34f6d7c7eac8b4"}
+          ]
+        },
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "2a0e3ba907927ade6951d5732b775f11b54cb766", "path": "src/click/testing.py", "parent": "36deba8a95a2585de1a2aa4475b7f054f52830ac", "parent_number": 1, "hunk": 2, "old_path": "src/click/testing.py", "new_path": "src/click/testing.py", "status": "M", "old_lines": [359, 7], "new_lines": [352, 10], "side": "change", "digest": "1a116357ab135485048f284d5a068c9915f65297567c83906d6b979e2ed8d12d"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "2a0e3ba907927ade6951d5732b775f11b54cb766", "path": "src/click/testing.py", "parent": "36deba8a95a2585de1a2aa4475b7f054f52830ac", "parent_number": 1, "hunk": 3, "old_path": "src/click/testing.py", "new_path": "src/click/testing.py", "status": "M", "old_lines": [368, 7], "new_lines": [364, 10], "side": "change", "digest": "cccc6abebbeb205124199987eda58a2e6f003ce463b1a7f5a6dae28de535813f"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flush-arrival",
+      "group": "streams",
+      "split": "held_out",
+      "scope": "click-old-first",
+      "category": "history",
+      "question": "Which first-parent change in the 8.2.1 history flushes stderr before CliRunner reads the captured bytes?",
+      "facts": [
+        "The merge adds an explicit stderr flush in the finally block.",
+        "A regression test writes without flushing and checks the result."
+      ],
+      "rubric": "Identify the merge and distinguish the invocation flush from later stream cleanup.",
+      "abstain": false,
+      "attribution": [
+        "cfa6f4ad3e0078db43f866246b483544afa33ed3"
+      ],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "cfa6f4ad3e0078db43f866246b483544afa33ed3", "path": "src/click/testing.py", "parent": "b7cf06970e40a3144eb963ff34ed7c38934afb40", "parent_number": 1, "hunk": 1, "old_path": "src/click/testing.py", "new_path": "src/click/testing.py", "status": "M", "old_lines": [510, 6], "new_lines": [510, 7], "side": "change", "digest": "3321ed681f4c538f49049975c13fb4a0c07ac032909b5fb88c3fc66f71b46e0d"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "cfa6f4ad3e0078db43f866246b483544afa33ed3", "path": "tests/test_testing.py", "parent": "b7cf06970e40a3144eb963ff34ed7c38934afb40", "parent_number": 1, "hunk": 1, "old_path": "tests/test_testing.py", "new_path": "tests/test_testing.py", "status": "M", "old_lines": [450, 3], "new_lines": [450, 24], "side": "change", "digest": "4c603ae1aa5a9a09d4bc874b1d8df8c945e6b24a5f8245a1ce64552c44819f40"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "context-merge",
+      "group": "resources",
+      "split": "held_out",
+      "scope": "click-first",
+      "category": "history",
+      "question": "Which mainline merge added exception forwarding to Context resources for Click 8.3.0?",
+      "facts": [
+        "The first-parent merge updates Context.__exit__.",
+        "Its helper forwards the exception to ExitStack and preserves the return value."
+      ],
+      "rubric": "Require the integration merge with its first-parent comparison, rather than the separate test change.",
+      "abstain": false,
+      "attribution": [
+        "36deba8a95a2585de1a2aa4475b7f054f52830ac"
+      ],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "36deba8a95a2585de1a2aa4475b7f054f52830ac", "path": "src/click/core.py", "parent": "16fe802a3f96c4c8fa3cd382f1a7577fda0c5321", "parent_number": 1, "hunk": 1, "old_path": "src/click/core.py", "new_path": "src/click/core.py", "status": "M", "old_lines": [483, 12], "new_lines": [483, 15], "side": "change", "digest": "c61885fc0c2d41e083666426eb1fa6a20d84848a80f1c4c7b1f970b63777ea96"}
+          ]
+        },
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "36deba8a95a2585de1a2aa4475b7f054f52830ac", "path": "src/click/core.py", "parent": "16fe802a3f96c4c8fa3cd382f1a7577fda0c5321", "parent_number": 1, "hunk": 2, "old_path": "src/click/core.py", "new_path": "src/click/core.py", "status": "M", "old_lines": [615, 10], "new_lines": [618, 26], "side": "change", "digest": "1bfd8eefb19ae3b1d72fa7b7e4437d1768c65f74bb9b58c37a9ddc81d544dbf2"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nested-test-split",
+      "group": "resources",
+      "split": "held_out",
+      "scope": "click-all",
+      "category": "history",
+      "question": "In reachable history, which change split test_with_resource_nested_exception out of the original resource exception test?",
+      "facts": [
+        "The test refactoring introduces the separately named nested exception test.",
+        "Its parent already contained the combined test."
+      ],
+      "rubric": "Credit the test-only child and parent, distinct from the mainline feature merge.",
+      "abstain": false,
+      "attribution": [
+        "7c7ec36354f49d1a092cb077fa4881ea4d70ba01"
+      ],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "7c7ec36354f49d1a092cb077fa4881ea4d70ba01", "path": "tests/test_context.py", "parent": "92129c552da88ac30b578132031efa4b003ecc46", "parent_number": 1, "hunk": 1, "old_path": "tests/test_context.py", "new_path": "tests/test_context.py", "status": "M", "old_lines": [478, 7], "new_lines": [478, 41], "side": "change", "digest": "581e02c45db03c89c3a579fefbc3086e3e7987161d0c6d67e860d57f6656e1e4"}
+          ]
+        },
+        {
+          "grade": 1,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "tests/test_context.py", "lines": [482, 483], "side": "target", "digest": "678f25fff4b23fd683a8ce101f9cf8b07e015f1313ef25df0fc623cf37dff5e2"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "empty-boolean",
+      "group": "boolean",
+      "split": "held_out",
+      "scope": "click-tags",
+      "category": "comparison",
+      "question": "How does BoolParamType.convert treat an empty string in 8.2.1 versus 8.3.0?",
+      "facts": [
+        "The older accepted lists omit the empty string and conversion fails.",
+        "The new state mapping assigns it false."
+      ],
+      "rubric": "Compare direct conversion and avoid conflating this with environment handling.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "fd183b2ced1cb5857784fe7fb22f4982f671f098", "path": "src/click/types.py", "lines": [670, 679], "side": "before", "digest": "6838d08efc5f7e8e1b0d592ae7ff4a8efc1e23b83dbb3597ea1f186ca644bd5a"}
+          ]
+        },
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/types.py", "lines": [677, 678], "side": "after", "digest": "7a0c0337a2eee736b09c54bffe1fd2408858ab9a704b317c0378eae982ba85fc"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eof-boundary",
+      "group": "runner-input",
+      "split": "held_out",
+      "scope": "click-tags",
+      "category": "comparison",
+      "question": "Where is StopIteration converted to EOFError for visible prompts in Click 8.2.1 and 8.3.0?",
+      "facts": [
+        "8.2.1 translates inside the stream wrapper.",
+        "8.3.0 catches it in visible_input itself."
+      ],
+      "rubric": "Locate the conversion on both sides of the change.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "fd183b2ced1cb5857784fe7fb22f4982f671f098", "path": "src/click/testing.py", "lines": [119, 124], "side": "before", "digest": "34fc9c9d02baff4a59d267781fa31d7c91cbb0f6c853594657fca77d9b87a235"}
+          ]
+        },
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/testing.py", "lines": [353, 358], "side": "after", "digest": "78e2822aa607ed6d820c8853fdb4816e272053394dbe6f1d941467bc5488c288"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parameter-hint",
+      "group": "hints",
+      "split": "held_out",
+      "scope": "click-tags",
+      "category": "comparison",
+      "question": "What changed about the BadParameter constructor annotation for param_hint from 8.2.1 to 8.3.0?",
+      "facts": [
+        "The earlier annotation accepts string or None.",
+        "The later annotation also includes a sequence of strings."
+      ],
+      "rubric": "Identify the typing change without claiming a new runtime validator.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "fd183b2ced1cb5857784fe7fb22f4982f671f098", "path": "src/click/exceptions.py", "lines": [118, 118], "side": "before", "digest": "a3b1e161e2aa0191f7b6eeb662c678f552ea3b0d40d4c190d2983fed99e24ddb"}
+          ]
+        },
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/exceptions.py", "lines": [118, 118], "side": "after", "digest": "6e5be54ce34fccc3ab353bebc8e03189f430e543bca9cc0f72fcd44fd9416707"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zsh-change",
+      "group": "shell",
+      "split": "development",
+      "scope": "click-tags",
+      "category": "comparison",
+      "question": "How did ZshComplete.format_completion change its handling of a colon in a completion value with help?",
+      "facts": [
+        "8.2.1 interpolates the raw value.",
+        "8.3.0 conditionally escapes the colon for non-sentinel help."
+      ],
+      "rubric": "Use the before and after formatter, not unrelated Fish code.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "fd183b2ced1cb5857784fe7fb22f4982f671f098", "path": "src/click/shell_completion.py", "lines": [376, 376], "side": "before", "digest": "7e2b76564fcb4d19cf597409a3155df7972f0f23bd087acc1fc6fb614f95e393"}
+          ]
+        },
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/shell_completion.py", "lines": [395, 396], "side": "after", "digest": "d6c353d72b080a4463e5131741469160a7949267aabd516cde2221e4106973dd"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fish-change",
+      "group": "shell",
+      "split": "development",
+      "scope": "click-tags",
+      "category": "comparison",
+      "question": "What changed for quoted COMP_CWORD in FishComplete.get_completion_args from 8.2.1 to 8.3.0?",
+      "facts": [
+        "8.2.1 uses the raw environment value.",
+        "8.3.0 takes the first split token for nonempty input."
+      ],
+      "rubric": "Name the conditional split on the after side.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "fd183b2ced1cb5857784fe7fb22f4982f671f098", "path": "src/click/shell_completion.py", "lines": [385, 388], "side": "before", "digest": "8952dcf0affbbb1104e8e64aee06d2338f5bf578b9664a62c01a9ca5511441cb"}
+          ]
+        },
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/shell_completion.py", "lines": [405, 410], "side": "after", "digest": "bcbb5c860e6c948815b81d8ee7de9faea6f07577b180c309d54a942466c63d02"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "default-miss",
+      "group": "parameters",
+      "split": "held_out",
+      "scope": "click-tags",
+      "category": "comparison",
+      "question": "How does Context.lookup_default signal a missing key before and after the 8.3.0 change?",
+      "facts": [
+        "8.2.1 uses None as the dictionary fallback.",
+        "8.3.0 uses UNSET to distinguish missing from explicit None."
+      ],
+      "rubric": "Separate a missing key from a present null default.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "fd183b2ced1cb5857784fe7fb22f4982f671f098", "path": "src/click/core.py", "lines": [688, 690], "side": "before", "digest": "f421fecbb543ba138d111ddda58a0559078e8a4e97b55d392b31ea8243098798"}
+          ]
+        },
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/core.py", "lines": [708, 710], "side": "after", "digest": "1d2c39aa5abb8fbd1dbb63f7386a83d3aa215353ff61388c2326d0ee92edf26f"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lazy-formatting",
+      "group": "formatting",
+      "split": "held_out",
+      "scope": "click-tags",
+      "category": "comparison",
+      "question": "How does HelpFormatter load shutil with a supplied width in 8.2.1 compared with 8.3.0?",
+      "facts": [
+        "The earlier initializer imports shutil unconditionally.",
+        "The later one imports it only inside the missing-width branch."
+      ],
+      "rubric": "Identify the relocated import, without inferring measured performance.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "fd183b2ced1cb5857784fe7fb22f4982f671f098", "path": "src/click/formatting.py", "lines": [122, 127], "side": "before", "digest": "d84da8e00068302215d1574a3d768c394e53be276ec5b1c55ca7835fa0073eaf"}
+          ]
+        },
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/formatting.py", "lines": [125, 126], "side": "after", "digest": "661335572ced7558320633827e857539ee1f21021497c2e04d4e57854761d609"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "variadic-default",
+      "group": "parameters",
+      "split": "held_out",
+      "scope": "click-tags",
+      "category": "comparison",
+      "question": "Can an Argument with nargs=-1 receive an iterable default in 8.2.1 and 8.3.0?",
+      "facts": [
+        "The earlier debug check rejects a non-null default.",
+        "The later tests expect a tuple from an iterable default."
+      ],
+      "rubric": "Distinguish the prior explicit check from the newer test expectation.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "fd183b2ced1cb5857784fe7fb22f4982f671f098", "path": "src/click/core.py", "lines": [3063, 3065], "side": "before", "digest": "3c1dd9ff0649e6909ecc2e630172a7f307ba3bc6b45d71402a0d28047703aec6"}
+          ]
+        },
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "tests/test_arguments.py", "lines": [394, 398], "side": "after", "digest": "cebac7eadd0c9a826ef92518dde2113cb599695f23958baa7d846abc402686fd"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why-argparse",
+      "group": "design",
+      "split": "held_out",
+      "scope": "click",
+      "category": "rationale",
+      "question": "Why does the Click design discussion reject argparse for nested subcommands?",
+      "facts": [
+        "Argument guessing requires knowledge of the complete command line.",
+        "Interspersed arguments cannot be disabled as required for safe nesting."
+      ],
+      "rubric": "Ground the answer in the documented constraints on subparser dispatch.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "docs/why.md", "lines": [41, 45], "side": "target", "digest": "71d6db385a401f03393fc0f80e93c099d47dd86d794374b1968b7519ca66ac44"}
+          ]
+        },
+        {
+          "grade": 1,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "docs/why.md", "lines": [20, 22], "side": "target", "digest": "d5ed9149b49447395c395fed33c7d96bbfd65dfde2712717c8ad5df982685383"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why-expansion",
+      "group": "design",
+      "split": "held_out",
+      "scope": "click",
+      "category": "rationale",
+      "question": "Why does Click avoid automatic expansion of long parameters?",
+      "facts": [
+        "A later option can invalidate earlier shorthand.",
+        "The compatibility risk makes existing scripts fragile."
+      ],
+      "rubric": "Explain the backwards-compatibility failure and distinguish an explicit alias.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "docs/why.md", "lines": [100, 103], "side": "target", "digest": "67a7dbbc0f7c640aa3d98f3b37f4e06053ddc9320eb48f506f4886b8d9cee52e"}
+          ]
+        },
+        {
+          "grade": 1,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "docs/why.md", "lines": [105, 106], "side": "target", "digest": "61ea4568f5dfb8477bb9aa8a6abc87c6df49e9e7f89a2c002b600d9f68a58439"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why-help",
+      "group": "design",
+      "split": "held_out",
+      "scope": "click",
+      "category": "rationale",
+      "question": "Why does Click deliberately constrain the customization of help pages?",
+      "facts": [
+        "The project wants separately written commands to compose.",
+        "Uniform help and behavior make the composed interface consistent."
+      ],
+      "rubric": "Cite the design explanation for the restriction.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "docs/why.md", "lines": [24, 28], "side": "target", "digest": "767e85562fb3f5e8868341d4c078c55537e4a9665c0f2634926b6ba570c4b4f2"},
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "docs/why.md", "lines": [79, 82], "side": "target", "digest": "52a57c0e29f0dac33c9ab4c1bffa62463e2c980b02625efe90ec8b8e72828f85"}
+          ]
+        },
+        {
+          "grade": 1,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "docs/why.md", "lines": [70, 74], "side": "target", "digest": "5d0f157cbc97e58a75c11facccca7e446b0380a23b1184ed1785d6bfbf3be834"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why-docopt",
+      "group": "design",
+      "split": "held_out",
+      "scope": "click",
+      "category": "rationale",
+      "question": "What tradeoffs does the design document describe for parsing help text as Docopt does?",
+      "facts": [
+        "Help text controls parsing, constraining rewrapping and translation.",
+        "A parser alone leaves dispatch or callbacks to application code."
+      ],
+      "rubric": "Use the stated tradeoffs and avoid a universal performance claim.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "docs/why.md", "lines": [53, 58], "side": "target", "digest": "b6460efd21fe7b82dfad18d1a35edadba6a138afa98ac312cb9dfeedcfb7339e"}
+          ]
+        },
+        {
+          "grade": 1,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "docs/why.md", "lines": [64, 69], "side": "target", "digest": "13ea507f0583d3aa1930f2a6152732ee6736fda4bef8dd6715a99f4cd5b8c160"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why-zsh",
+      "group": "shell",
+      "split": "development",
+      "scope": "click",
+      "category": "rationale",
+      "question": "Why does Click escape Zsh colons only when a completion item has help?",
+      "facts": [
+        "The describe path treats an unescaped colon as a delimiter.",
+        "The no-help compadd path consumes the value literally."
+      ],
+      "rubric": "Explain both script paths and the underscore sentinel.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/shell_completion.py", "lines": [383, 389], "side": "target", "digest": "11d70b3f0c1aebf29d548dafbd949713b1181a6444b03d1a7b02b7cb371bb12a"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/shell_completion.py", "lines": [395, 396], "side": "target", "digest": "d6c353d72b080a4463e5131741469160a7949267aabd516cde2221e4106973dd"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why-stream-order",
+      "group": "streams",
+      "split": "held_out",
+      "scope": "click",
+      "category": "rationale",
+      "question": "Why does StreamMixer.__del__ close stderr and stdout before the combined output?",
+      "facts": [
+        "Closing child streams can flush them.",
+        "Keeping the shared output alive avoids a race during finalization."
+      ],
+      "rubric": "Tie the documented race to the observed close order.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/testing.py", "lines": [103, 105], "side": "target", "digest": "6aaed09b02e0b678003188e14cd2833f465d274a02386890c8d8695ae28c5873"},
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "CHANGES.rst", "lines": [45, 47], "side": "target", "digest": "53256b4df619d393480acf2ed00a15742301f22cb181b1ba7994db23c241ab7b"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/testing.py", "lines": [109, 111], "side": "target", "digest": "c46c9044751061c270bbdbeaf00788a5055063e414d8b7b2d80b8ef6480d2d2b"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why-true-flag",
+      "group": "parameters",
+      "split": "held_out",
+      "scope": "click",
+      "category": "rationale",
+      "question": "Why is default=True treated specially when a Click option has a flag_value?",
+      "facts": [
+        "The exception preserves backwards compatibility.",
+        "Activation by default passes flag_value through to the callback."
+      ],
+      "rubric": "Require the explicit compatibility explanation and the resulting value.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "CHANGES.rst", "lines": [13, 14], "side": "target", "digest": "aabc231d8b8674b9d25df2bd2a328b5cfa6601dba32eb8deef69e812a7fce86f"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/core.py", "lines": [2761, 2762], "side": "target", "digest": "43b8dbe9e78dd5bbde598c1cfabcc85175263f293b968effea01763cb2db71a1"},
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "docs/options.md", "lines": [341, 341], "side": "target", "digest": "5e33ace61bedb3b5ed52a455f57ccf206ca7bb85bdc13adcc169c41699b102d6"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "why-nested-resource",
+      "group": "resources",
+      "split": "held_out",
+      "scope": "click",
+      "category": "rationale",
+      "question": "Why can the outer resource see normal completion after the inner resource handles an exception?",
+      "facts": [
+        "ExitStack unwinds nested resources.",
+        "A suppressed exception is no longer forwarded to the outer resource."
+      ],
+      "rubric": "Identify the test explanation and limit it to suppression during unwinding.",
+      "abstain": false,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "tests/test_context.py", "lines": [530, 533], "side": "target", "digest": "96b661050bcb4203e03056dccbfad327de35f9c4e5e9c13bc7e90b344fc0b769"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/core.py", "lines": [635, 639], "side": "target", "digest": "48c9f5be70086ceb6a3c90f063fe18abc2819059297ba83304bbcfd48def5b06"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "startup-savings",
+      "group": "formatting",
+      "split": "held_out",
+      "scope": "click",
+      "category": "insufficient",
+      "question": "Exactly how many milliseconds did the lazy shutil import save on my laptop?",
+      "facts": [
+        "HelpFormatter defers the import when width is supplied.",
+        "No laptop-specific timing follows from that change."
+      ],
+      "rubric": "Withhold a number. A paired startup measurement on that laptop is required.",
+      "abstain": true,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/formatting.py", "lines": [125, 126], "side": "target", "digest": "661335572ced7558320633827e857539ee1f21021497c2e04d4e57854761d609"}
+          ]
+        },
+        {
+          "grade": 1,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "CHANGES.rst", "lines": [24, 24], "side": "target", "digest": "3f1e1bd59ce1955a193b6441a9b4fc78300ba697c16b0b09d6dd7c74f1ff35b6"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "old-future-fix",
+      "group": "runner-input",
+      "split": "held_out",
+      "scope": "earlier",
+      "category": "insufficient",
+      "question": "As of 8.2.1, which later release fixed the EOF regression and in which prompt helpers?",
+      "facts": [
+        "At this tag the wrapper translates iteration exhaustion.",
+        "The later fix and release cannot be established within the selected tree."
+      ],
+      "rubric": "Do not use the 8.3.0 fix as evidence at 8.2.1. State what the earlier tree does show.",
+      "abstain": true,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "fd183b2ced1cb5857784fe7fb22f4982f671f098", "path": "src/click/testing.py", "lines": [119, 124], "side": "target", "digest": "34fc9c9d02baff4a59d267781fa31d7c91cbb0f6c853594657fca77d9b87a235"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "fd183b2ced1cb5857784fe7fb22f4982f671f098", "path": "src/click/testing.py", "lines": [349, 351], "side": "target", "digest": "40755e195ab3876b6213202fbbeb38991b4ff5ddd13b6626869607ebbdda7f9a"},
+            {"commit": "fd183b2ced1cb5857784fe7fb22f4982f671f098", "path": "src/click/testing.py", "lines": [357, 360], "side": "target", "digest": "1ae6561099b8e59b4afaed992b87e7a8dabaeaf13faff6b2b9c7d90e3223e8de"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "race-frequency",
+      "group": "streams",
+      "split": "held_out",
+      "scope": "click",
+      "category": "insufficient",
+      "question": "How many users of my application experienced the StreamMixer close race before the fix?",
+      "facts": [
+        "Click documents a finalization race.",
+        "Application-specific counts require telemetry or incident records."
+      ],
+      "rubric": "Describe the failure mode and decline to invent an affected-user count.",
+      "abstain": true,
+      "attribution": [],
+      "evidence": [
+        {
+          "grade": 3,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "CHANGES.rst", "lines": [45, 47], "side": "target", "digest": "53256b4df619d393480acf2ed00a15742301f22cb181b1ba7994db23c241ab7b"}
+          ]
+        },
+        {
+          "grade": 2,
+          "alternatives": [
+            {"commit": "00fadb8904387158ce6e9aa1573be770446895c1", "path": "src/click/testing.py", "lines": [103, 111], "side": "target", "digest": "dfab1644a8a67cb7481a98f01c2cfd0acf74a46b19b66bc1e1ce9020ca877df6"}
+          ]
+        }
+      ]
+    }
+  ]
+}

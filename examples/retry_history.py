@@ -19,7 +19,7 @@ def test_post_after_timeout():
 '''
 
 
-def create_repository(path: Path) -> None:
+def create_repository(path: Path, *, include_decoy: bool = False) -> None:
     path.mkdir()
     environment = {
         key: value for key, value in os.environ.items() if not key.startswith("GIT_")
@@ -84,6 +84,17 @@ def create_repository(path: Path) -> None:
         TEST.replace("from client", "from transport.client"), encoding="utf-8", newline="\n"
     )
     git("commit", "--quiet", "-am", "Restore timeout retries for POST", day=5)
+
+    if include_decoy:
+        # The benchmark indexes a misleading subject and a second matching symbol
+        # outside main's ancestry. Preserve all five original fixture commits.
+        git("switch", "--quiet", "-c", "unrelated", "v1.0")
+        (path / "unrelated.py").write_text(
+            'def should_retry(method, timed_out, attempt):\n    return False\n', encoding="utf-8", newline="\n"
+        )
+        git("add", "unrelated.py")
+        git("commit", "--quiet", "-m", "Disable all POST retries on main", day=6)
+        git("switch", "--quiet", "main")
 
 
 if __name__ == "__main__":
