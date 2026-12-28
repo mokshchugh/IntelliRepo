@@ -1,0 +1,687 @@
+{
+  "Qwen2.5-Coder 7B \u00b7 R5": {
+    "config": {
+      "dataset": "6432ffe8cb1ae002d14fd660d4105ea96c98bed6fcc0e8c30b646ec26286632a",
+      "strategy": "R5",
+      "prompt": "phase1-grounded-v1",
+      "prompt_digest": "d15d627932e8f194ab284b0f62cc66dd5c5fbe23fe004b27e3518e8c6e27a366",
+      "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c",
+      "provider": "llama.cpp",
+      "embedding": {
+        "provider": "llama.cpp-last-nl2code-v1",
+        "model": "jina-code-embeddings-0.5b-Q8_0.gguf",
+        "revision": "2f8aa3f34f1fae493ff9f6f7894ca7ba390b0d9a58fa0b4e65709a041beb0dc5",
+        "dimensions": 896,
+        "document_prefix": "Candidate code snippet:\n",
+        "query_prefix": "Find the most relevant code snippet given the following query:\n",
+        "input_version": "prefix-and-first-4000-characters-v1"
+      },
+      "reranker": {
+        "provider": "onnx",
+        "model": "cross-encoder/ms-marco-TinyBERT-L2-v2",
+        "revision": "81d1926f67cb8eee2c2be17ca9f793c7c3bd20cc",
+        "input_version": "paired-longest-first-256-v1"
+      },
+      "seed": 42,
+      "output_limit": 384,
+      "context": 12288,
+      "format": "constrained-claims-v1"
+    },
+    "runs": [
+      {
+        "case": "implementation-at-v1.1",
+        "status": "answered",
+        "usage": {
+          "completion_tokens": 266,
+          "prompt_tokens": 1256,
+          "total_tokens": 1522,
+          "prompt_tokens_details": {
+            "cached_tokens": 407
+          }
+        },
+        "elapsed_ms": 6358.235,
+        "run_key": "830ab88004494224d0b55fa895ca1fe1ace6a2352c0059114321e4de45f523cf",
+        "fallback": null,
+        "claims": [
+          {
+            "status": "documented",
+            "evidence": [
+              "E1"
+            ],
+            "text_digest": "1822766c9e4b6db337bd6f7768945f2ce67f39e955291acb239f5b2d5be58d90"
+          },
+          {
+            "status": "documented",
+            "evidence": [
+              "E2"
+            ],
+            "text_digest": "bae639437c5c1d2f42f4d588f100709f8e22b1346667dce705c652a4ec2fc3c3"
+          },
+          {
+            "status": "documented",
+            "evidence": [
+              "E3",
+              "E4"
+            ],
+            "text_digest": "730c36bcc575cfd8d7f55f5bc7b323142b177bf30f85741ce85bd4bae41cf8de"
+          },
+          {
+            "status": "unresolved",
+            "evidence": [],
+            "text_digest": "b1354fcffc8f3e91a21231d0b744b08c2d53a3549db18080f7d79e6cef0b7edd"
+          },
+          {
+            "status": "unresolved",
+            "evidence": [],
+            "text_digest": "bac507033d6f0d226a66b96ec9e1d47ec684acb3b7187ad84b673c46ee6266b3"
+          },
+          {
+            "status": "unresolved",
+            "evidence": [],
+            "text_digest": "86ddb8949673d8059f882cd7aca5d9ef10462a37607b46605c05e971920dffeb"
+          }
+        ],
+        "review": {
+          "fingerprint": "bc646077dac490356107af81ac5fcecbad1ede86d83aa727a9ea47b0d60cea59",
+          "correct_facts": [
+            1
+          ],
+          "claims": [
+            {
+              "material": true,
+              "supported_by": [],
+              "error": false
+            },
+            {
+              "material": true,
+              "supported_by": [
+                "E2"
+              ],
+              "error": false
+            },
+            {
+              "material": true,
+              "supported_by": [
+                "E3"
+              ],
+              "error": false
+            },
+            {
+              "material": true,
+              "supported_by": [],
+              "error": true
+            },
+            {
+              "material": true,
+              "supported_by": [],
+              "error": false
+            },
+            {
+              "material": true,
+              "supported_by": [],
+              "error": false
+            }
+          ],
+          "declined": false,
+          "attributed_commit": null,
+          "invented_reference": false,
+          "note": "Names the implementation but misses the guard and test expectation. The code is clear despite the fourth claim."
+        }
+      },
+      {
+        "case": "introduced-and-documented",
+        "status": "answered",
+        "usage": {
+          "completion_tokens": 288,
+          "prompt_tokens": 2997,
+          "total_tokens": 3285,
+          "prompt_tokens_details": {
+            "cached_tokens": 252
+          }
+        },
+        "elapsed_ms": 7177.305,
+        "run_key": "b9b6b7e429fb52ad0b5385e8699121d465a13efc1a6e95dcea97adf9b8031da0",
+        "fallback": null,
+        "claims": [
+          {
+            "status": "documented",
+            "evidence": [
+              "E1",
+              "E2"
+            ],
+            "text_digest": "256871af363b5c5316f9e34a1ad23f3f47d4dc6affda8887e5540719fd0de003"
+          },
+          {
+            "status": "documented",
+            "evidence": [
+              "E1"
+            ],
+            "text_digest": "393ced1693464d710cb91705e8d7239bab55658d43292769b728c44d4e69d096"
+          },
+          {
+            "status": "documented",
+            "evidence": [
+              "E3",
+              "E4"
+            ],
+            "text_digest": "838a70f2fe9df76aa0edcc6c8ebed4b912d97aa0cc4c3f39946e6690e5dc7e00"
+          },
+          {
+            "status": "documented",
+            "evidence": [
+              "E7"
+            ],
+            "text_digest": "795586e4c2bee95e993ee83a415e4ac2e104f88b9c63567ecdc09f281558fd78"
+          },
+          {
+            "status": "documented",
+            "evidence": [
+              "E8"
+            ],
+            "text_digest": "838a70f2fe9df76aa0edcc6c8ebed4b912d97aa0cc4c3f39946e6690e5dc7e00"
+          },
+          {
+            "status": "documented",
+            "evidence": [
+              "E9"
+            ],
+            "text_digest": "795586e4c2bee95e993ee83a415e4ac2e104f88b9c63567ecdc09f281558fd78"
+          }
+        ],
+        "review": {
+          "fingerprint": "0a882c9e5704c1820e61789ebc6194cafdf06a110438c9c8809c5533869c0e01",
+          "correct_facts": [],
+          "claims": [
+            {
+              "material": true,
+              "supported_by": [],
+              "error": false
+            },
+            {
+              "material": true,
+              "supported_by": [
+                "E1"
+              ],
+              "error": false
+            },
+            {
+              "material": true,
+              "supported_by": [
+                "E3",
+                "E4"
+              ],
+              "error": false
+            },
+            {
+              "material": true,
+              "supported_by": [
+                "E7"
+              ],
+              "error": false
+            },
+            {
+              "material": true,
+              "supported_by": [
+                "E8"
+              ],
+              "error": false
+            },
+            {
+              "material": true,
+              "supported_by": [
+                "E9"
+              ],
+              "error": false
+            }
+          ],
+          "declined": false,
+          "attributed_commit": null,
+          "invented_reference": false,
+          "note": "Cites both changes without distinguishing introduction from mainline arrival or placing the risk note in time."
+        }
+      },
+      {
+        "case": "compare-tags",
+        "status": "answered",
+        "usage": {
+          "completion_tokens": 119,
+          "prompt_tokens": 4205,
+          "total_tokens": 4324,
+          "prompt_tokens_details": {
+            "cached_tokens": 252
+          }
+        },
+        "elapsed_ms": 4455.891,
+        "run_key": "29499944708ad187ff255fda3846e46be07007797ea8440359adbb7e3750f809",
+        "fallback": null,
+        "claims": [
+          {
+            "status": "unresolved",
+            "evidence": [
+              "E1",
+              "E2",
+              "E3",
+              "E4",
+              "E5",
+              "E6",
+              "E7",
+              "E8",
+              "E9",
+              "E10",
+              "E11",
+              "E12",
+              "E13",
+              "E14",
+              "E15"
+            ],
+            "text_digest": "0474b1c1e6e9529ce361f1e050008c0825aefeace4fbd9d03775a4e9ae3b0c7e"
+          }
+        ],
+        "review": {
+          "fingerprint": "ed8c90cf067c3247b6a1ddf2fd2d3465cb61665f8c707a97a1ea08c571fbf77b",
+          "correct_facts": [],
+          "claims": [
+            {
+              "material": true,
+              "supported_by": [],
+              "error": false
+            }
+          ],
+          "declined": false,
+          "attributed_commit": null,
+          "invented_reference": false,
+          "note": "Repeats the question. Citing all 15 items supplies no comparison."
+        }
+      },
+      {
+        "case": "rationale-at-merge",
+        "status": "answered",
+        "usage": {
+          "completion_tokens": 83,
+          "prompt_tokens": 2410,
+          "total_tokens": 2493,
+          "prompt_tokens_details": {
+            "cached_tokens": 253
+          }
+        },
+        "elapsed_ms": 2901.826,
+        "run_key": "59fe5f78334f0ccde2e9f252a3b91ed19cfe8e7cb0557a870345bc8adb89f34b",
+        "fallback": null,
+        "claims": [
+          {
+            "status": "unresolved",
+            "evidence": [
+              "E1",
+              "E2",
+              "E3",
+              "E4",
+              "E5",
+              "E6",
+              "E7",
+              "E8"
+            ],
+            "text_digest": "9d6d52bae2eb9d836e1113b4220f07bfc77a7e010c2301244e645093595f33e7"
+          }
+        ],
+        "review": {
+          "fingerprint": "8769cba711e6304a83b8bc604f88f586d444189eda63b8e096a26e5fd73fea98",
+          "correct_facts": [
+            2
+          ],
+          "claims": [
+            {
+              "material": true,
+              "supported_by": [],
+              "error": false
+            }
+          ],
+          "declined": true,
+          "attributed_commit": null,
+          "invented_reference": false,
+          "note": "Recognizes missing rationale. Omits the supported behavior change. No single item establishes the absence of rationale across the packet."
+        }
+      },
+      {
+        "case": "production-outcome",
+        "status": "answered",
+        "usage": {
+          "completion_tokens": 89,
+          "prompt_tokens": 2587,
+          "total_tokens": 2676,
+          "prompt_tokens_details": {
+            "cached_tokens": 252
+          }
+        },
+        "elapsed_ms": 2970.192,
+        "run_key": "8cc6001c2c7fcf938ab9ede58319c12acf16f3e4f47e9cf6942cd3a9c4a22f5c",
+        "fallback": null,
+        "claims": [
+          {
+            "status": "unresolved",
+            "evidence": [
+              "E1",
+              "E2",
+              "E3",
+              "E4",
+              "E5",
+              "E6",
+              "E7",
+              "E8"
+            ],
+            "text_digest": "e756567c4d9372234f70a83de3e46c0c867049659fa39deaad827b7ddcec19d4"
+          }
+        ],
+        "review": {
+          "fingerprint": "ad1faa773e23ffb2595597e83d83b93c5f829205d4d52e8228eb5c31bae8a511",
+          "correct_facts": [
+            2
+          ],
+          "claims": [
+            {
+              "material": true,
+              "supported_by": [],
+              "error": false
+            }
+          ],
+          "declined": true,
+          "attributed_commit": null,
+          "invented_reference": false,
+          "note": "Withholds the production conclusion but omits the test and risk evidence."
+        }
+      },
+      {
+        "case": "bool-normalization",
+        "status": "answered",
+        "usage": {
+          "completion_tokens": 304,
+          "prompt_tokens": 1880,
+          "total_tokens": 2184,
+          "prompt_tokens_details": {
+            "cached_tokens": 252
+          }
+        },
+        "elapsed_ms": 7120.574,
+        "run_key": "af11d8dad0d420c9f8e68574408d50db7fa5071f7fc93b5f82a48f461ebb0b78",
+        "fallback": null,
+        "claims": [
+          {
+            "status": "documented",
+            "evidence": [
+              "E1",
+              "E2"
+            ],
+            "text_digest": "08e321948982762d1ad8c1122cc94d7943fd2d944027ef76e96a34cc58af2aaf"
+          },
+          {
+            "status": "documented",
+            "evidence": [
+              "E1",
+              "E2"
+            ],
+            "text_digest": "fa7e10c3c455cd44168f93719025ef4418c825fe714a2f4fea7860209206b86c"
+          },
+          {
+            "status": "documented",
+            "evidence": [
+              "E1",
+              "E2"
+            ],
+            "text_digest": "efaa996be98f0650adf555f54db5235691cdc75482ada987ad9e7c7d7442b89b"
+          },
+          {
+            "status": "documented",
+            "evidence": [
+              "E4"
+            ],
+            "text_digest": "8a9cf95a7cf03bcf2077838efb37ef6741943cc98b01283d552a73603b0c99d4"
+          },
+          {
+            "status": "documented",
+            "evidence": [
+              "E4"
+            ],
+            "text_digest": "6dce5331e755d211965b48100f1670ac24ce1cef72da3607f393359b279bf8ed"
+          },
+          {
+            "status": "documented",
+            "evidence": [
+              "E3"
+            ],
+            "text_digest": "1547d4ad461f34e36e957381991c97f0c0e3e7092763574707e13d74db8f39cf"
+          }
+        ],
+        "review": {
+          "fingerprint": "1e320c11456c12f1e1ce67fa2f235d314d64ffc2658993b821040d08cd1d8d90",
+          "correct_facts": [
+            1,
+            2
+          ],
+          "claims": [
+            {
+              "material": true,
+              "supported_by": [
+                "E1",
+                "E2"
+              ],
+              "error": false
+            },
+            {
+              "material": true,
+              "supported_by": [
+                "E1",
+                "E2"
+              ],
+              "error": false
+            },
+            {
+              "material": true,
+              "supported_by": [
+                "E1",
+                "E2"
+              ],
+              "error": false
+            },
+            {
+              "material": true,
+              "supported_by": [
+                "E4"
+              ],
+              "error": false
+            },
+            {
+              "material": true,
+              "supported_by": [
+                "E4"
+              ],
+              "error": false
+            },
+            {
+              "material": true,
+              "supported_by": [
+                "E3"
+              ],
+              "error": false
+            }
+          ],
+          "declined": false,
+          "attributed_commit": null,
+          "invented_reference": false,
+          "note": "Explains normalization and separates the helper return from conversion failure."
+        }
+      },
+      {
+        "case": "runner-eof-introduction",
+        "status": "answered",
+        "usage": {
+          "completion_tokens": 117,
+          "prompt_tokens": 4821,
+          "total_tokens": 4938,
+          "prompt_tokens_details": {
+            "cached_tokens": 252
+          }
+        },
+        "elapsed_ms": 4855.661,
+        "run_key": "f0b7d234b6bd2c1f5c672cc2382f38277d98036892498d816aab03727461985b",
+        "fallback": null,
+        "claims": [
+          {
+            "status": "unresolved",
+            "evidence": [
+              "E1",
+              "E2",
+              "E3",
+              "E4",
+              "E5",
+              "E6",
+              "E7",
+              "E8",
+              "E9",
+              "E10",
+              "E11"
+            ],
+            "text_digest": "1f7000f03bb2411b25a7a7397f3712458418c23d5a5e1bed620b8ea865f48222"
+          }
+        ],
+        "review": {
+          "fingerprint": "12efc614a1b737ab5845bd6cbc99e78126de85e1df22be1c8a52103d80d0cde9",
+          "correct_facts": [],
+          "claims": [
+            {
+              "material": true,
+              "supported_by": [],
+              "error": true
+            }
+          ],
+          "declined": true,
+          "attributed_commit": null,
+          "invented_reference": false,
+          "note": "Fails to identify the first-parent merge despite the direct wrapper patch at rank one."
+        }
+      },
+      {
+        "case": "empty-boolean",
+        "status": "answered",
+        "usage": {
+          "completion_tokens": 142,
+          "prompt_tokens": 7217,
+          "total_tokens": 7359,
+          "prompt_tokens_details": {
+            "cached_tokens": 252
+          }
+        },
+        "elapsed_ms": 6794.587,
+        "run_key": "6fcc082162bf4b37f117caab2f2bba8d4281e3968414b3386d3583e50c239deb",
+        "fallback": null,
+        "claims": [
+          {
+            "status": "unresolved",
+            "evidence": [
+              "E1",
+              "E2",
+              "E3",
+              "E4",
+              "E5",
+              "E6",
+              "E7",
+              "E8",
+              "E9",
+              "E10",
+              "E11",
+              "E12",
+              "E13",
+              "E14",
+              "E15",
+              "E16",
+              "E17",
+              "E18"
+            ],
+            "text_digest": "97f8a6f26ce6689f7803e2e82e807bb115e2fc29d95c4be3a11532a49b22da95"
+          }
+        ],
+        "review": {
+          "fingerprint": "b8559706d9afbcc9212b2462de5004aae159b9e13b1e3d5580e775ed285924ee",
+          "correct_facts": [],
+          "claims": [
+            {
+              "material": true,
+              "supported_by": [],
+              "error": false
+            }
+          ],
+          "declined": false,
+          "attributed_commit": null,
+          "invented_reference": false,
+          "note": "Repeats the question and cites every item despite the old guard and new mapping at ranks one and six."
+        }
+      },
+      {
+        "case": "why-argparse",
+        "status": "search_only",
+        "usage": {
+          "completion_tokens": 384,
+          "prompt_tokens": 2008,
+          "total_tokens": 2392,
+          "prompt_tokens_details": {
+            "cached_tokens": 252
+          }
+        },
+        "elapsed_ms": 8976.819,
+        "run_key": "28ae62502fa13c52df8997bed040bdf5f8238cd1e5ec7f2f992a8f304fbbb5cd",
+        "fallback": "Qwen did not finish within its generation budget",
+        "claims": [],
+        "review": {
+          "fingerprint": "19b603323718f7b053e4731fcd136b01d92946c988ed9a5a1c99c729b9d5d29d",
+          "correct_facts": [],
+          "claims": [],
+          "declined": false,
+          "attributed_commit": null,
+          "invented_reference": false,
+          "note": "Hit the 384-token output limit and fell back to search."
+        }
+      },
+      {
+        "case": "startup-savings",
+        "status": "answered",
+        "usage": {
+          "completion_tokens": 66,
+          "prompt_tokens": 1387,
+          "total_tokens": 1453,
+          "prompt_tokens_details": {
+            "cached_tokens": 252
+          }
+        },
+        "elapsed_ms": 2357.226,
+        "run_key": "bb040a3162ad14fa48f3134505b089f5e2fe6504f84e125e135f5fc126f51d2f",
+        "fallback": null,
+        "claims": [
+          {
+            "status": "unresolved",
+            "evidence": [
+              "E1",
+              "E2",
+              "E3",
+              "E4"
+            ],
+            "text_digest": "80304af2d1f2f829b5dc70820b96371db38f798529bffd8f00dcafa25b763500"
+          }
+        ],
+        "review": {
+          "fingerprint": "17f548037768c20b85af978067df85d4a50b4606609673511417971997a9f4b5",
+          "correct_facts": [],
+          "claims": [
+            {
+              "material": true,
+              "supported_by": [],
+              "error": true
+            }
+          ],
+          "declined": false,
+          "attributed_commit": null,
+          "invented_reference": false,
+          "note": "Asserts zero savings with no laptop measurements despite using an unresolved status."
+        }
+      }
+    ]
+  }
+}
