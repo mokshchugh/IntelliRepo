@@ -2,6 +2,12 @@
 
 IntelliRepo helps developers understand how software behaves at a given revision and trace the changes that shaped it. The Streamlit workspace connects to a FastAPI service for scoped search, historical citations, indexing status, and saved answers. Its local CLI also reads Git objects directly. [Workspace setup and demo](docs/phase-2.md) · [Retrieval configurations](docs/phase-3.md) · [CLI demo](docs/phase-1.md) · [Roadmap](ROADMAP.md) · [Manifesto](IntelliRepo_Manifesto.md)
 
+## Inspect the benchmark
+
+Use the [llama.cpp setup](docs/llama-cpp.md) to run Qwen2.5-Coder 7B and Jina Code Embeddings 0.5B locally. Both use verified GGUF files and loopback endpoints. Ollama is optional.
+
+Open **Evaluation** in the signed-in workspace to compare R0–R5, filter the 50 public cases and inspect ranked source locations. The [Phase 4 report](docs/phase-4.md) includes reproduction commands, answer reviews, failure analysis and the clean-deployment check. The public results are bundled with the application. Viewing them requires no model downloads.
+
 ## Run the retry example
 
 From the project root, use Python 3.10 or newer and a Git version with `--attr-source` support. The commands use the Python standard library and the Git executable.

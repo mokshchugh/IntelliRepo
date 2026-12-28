@@ -84,7 +84,7 @@ Phase 3 passed all 30 development scope checks across R0–R5 using deterministi
 
 **Objective.** Measure retrieval and answer quality separately, compare configurations reproducibly, and publish the evidence for the release decision.
 
-- [ ] **Benchmark.** Expand the five starter answer keys into 50 manually verified cases using the fixture and a second public repository. Group related questions in the same split. Freeze the held-out set before tuning and record its version.
+- [x] **Benchmark.** Expand the five starter answer keys into 50 manually verified cases using the fixture and a second public repository. Group related questions in the same split. Freeze the held-out set before tuning and record its version.
 
   | Question category | Cases |
   | --- | ---: |
@@ -95,12 +95,19 @@ Phase 3 passed all 30 development scope checks across R0–R5 using deterministi
   | Insufficient evidence | 5 |
   | **Total** | **50** |
 
-- [ ] **Case records.** Pin repository, resolved commits and allowed history. Record expected facts, graded relevance, acceptable alternatives, stable source spans or diffs, forbidden future evidence and scoring rubrics. Cover a later fix, an unrelated branch with a similar symbol, a revert, a rename and a misleading commit message.
-- [ ] **Retrieval evaluation.** Run R0–R5 under controlled settings. Report Recall@5, mean reciprocal rank, nDCG@10 and retrieval scope violations. Keep ranks and source locations available for inspection.
-- [ ] **Answer evaluation.** Score commit attribution, answer correctness, citation support, citation coverage, cited-evidence scope violations and abstention. Check both whether the system declines unsupported conclusions and whether it answers the parts with evidence.
-- [ ] **User effort and operating cost.** Compare time to find and verify evidence with the existing developer workflow. Record indexing time, storage, token use, cost per answer, and median and p95 latency.
-- [ ] **Regression jobs.** Run deterministic scope, citation integrity, indexing and ranking checks on proposed changes. Run live model evaluations in a separate budgeted job. Record model, prompt, dataset, parser and index versions, compare with the last accepted baseline and inspect regressions by case. Review user corrections as candidates for regression tests.
-- [ ] **Results and failure analysis.** Publish the benchmark, scoring procedure, configurations, per-category and overall results with denominators, limitations and at least one detailed failure analysis. Add the results to the evaluation view and use the measured tradeoffs to decide which retrieval configuration to ship.
-- [ ] **Release verification.** Reproduce the documented demo from a clean deployment and verify access, revocation and unavailable-dependency behavior for enabled features. Block release on any observed unauthorized disclosure, invented source reference or use of forbidden future evidence.
+- [x] **Case records.** Pin repository, resolved commits and allowed history. Record expected facts, graded relevance, acceptable alternatives, stable source spans or diffs, forbidden future evidence and scoring rubrics. Cover a later fix, an unrelated branch with a similar symbol, a revert, a rename and a misleading commit message.
+- [x] **Retrieval evaluation.** Run R0–R5 under controlled settings. Report Recall@5, mean reciprocal rank, nDCG@10 and retrieval scope violations. Keep ranks and source locations available for inspection.
+- [x] **Answer evaluation.** Score commit attribution, answer correctness, citation support, citation coverage, cited-evidence scope violations and abstention. Check both whether the system declines unsupported conclusions and whether it answers the parts with evidence.
+- [x] **Operating cost.** Record indexing time, storage, token use, provider cost per answer, and median and p95 latency.
+- [ ] **Developer effort.** Collect paired participant timings for Git and IntelliRepo. The scoring tool is ready. No participant results have been collected.
+- [x] **Regression jobs.** Run deterministic scope, citation integrity, indexing and ranking checks on proposed changes. Run live model evaluations in a separate budgeted job. Record model, prompt, dataset, parser and index versions, compare with the last accepted baseline and inspect regressions by case. Review user corrections as candidates for regression tests.
+- [x] **Results and failure analysis.** Publish the benchmark, scoring procedure, configurations, per-category and overall results with denominators, limitations and at least one detailed failure analysis. Add the results to the evaluation view and use the measured tradeoffs to decide which retrieval configuration to ship.
+- [x] **Release verification.** Reproduce the documented demo from a clean deployment and verify access, revocation and unavailable-dependency behavior for enabled features. Block release on any observed unauthorized disclosure, invented source reference or use of forbidden future evidence.
 
 **Completion check.** Another developer can run the demo, verify its citations and reproduce the reported comparison from the documented benchmark and configurations.
+
+[Phase 4 report and reproduction steps](docs/phase-4.md) · [Frozen benchmark](examples/benchmark/v1.json) · [CPU retrieval comparison](examples/benchmark/results.json) · [Answer pilots](examples/benchmark/answers.json)
+
+The comparison covers 50 cases per strategy and a separate ten-case sample per generator configuration. R0 remains the demo default. R5 led held-out retrieval in the measured environment. The developer study and independent review remain open.
+
+The [llama.cpp profile](docs/llama-cpp.md) adds a separate [Jina retrieval comparison](examples/benchmark/jina.json) and [Qwen2.5-Coder answer pilot](examples/benchmark/coder.json). Jina R5 reached 59.4% Recall@5 across 30 held-out cases. The paired generator conveyed 5 of 23 required facts in ten pilot questions. Keep the profile optional pending further answer-quality work.
