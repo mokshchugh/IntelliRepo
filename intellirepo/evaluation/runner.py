@@ -25,6 +25,20 @@ from .benchmark import DIGEST, load_benchmark, verify_repository
 from .metrics import SCORING_VERSION, digest, first_ranks, location, scope_checks
 
 
+def llama_models(args, parser):
+    from ..llama import JinaEmbedder, QwenReranker
+    from ..retrieval_config import Models
+
+    if args.qwen_reranker:
+        reranker = QwenReranker()
+    else:
+        if not args.models:
+            parser.error("--llama requires --models for TinyBERT or --qwen-reranker")
+        from examples.benchmark_models import TinyBERT
+        reranker = TinyBERT(args.models)
+    return Models(JinaEmbedder(model=args.embedding or "jina-0.5b"), reranker)
+
+
 @contextmanager
 def scratch_database(dsn):
     db = Database(dsn, "evaluation_" + uuid4().hex)

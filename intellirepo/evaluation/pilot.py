@@ -10,12 +10,11 @@ from time import monotonic
 from examples.benchmark_models import checksum, cpu_models
 from examples.retry_history import create_repository
 from ..generation import GenerationError, PROMPT_VERSION, SYSTEM_PROMPT, answer
-from ..llama import JinaEmbedder, QWEN, QwenGenerator, claim_schema
-from ..retrieval_config import Models
+from ..llama import EMBEDDERS, GENERATORS, QwenGenerator, claim_schema
 from ..retrieval import retrieve
 from .benchmark import DIGEST, load_benchmark
 from .metrics import digest, eligible, location, scope_checks
-from .runner import elapsed, prepare, scratch_database
+from .runner import elapsed, llama_models, prepare, scratch_database
 
 
 WEIGHTS = {
@@ -101,19 +100,28 @@ def main():
     parser.add_argument("--click", type=Path, required=True)
     provider = parser.add_mutually_exclusive_group(required=True)
     provider.add_argument("--model", type=Path)
-    provider.add_argument("--llama", action="store_true", help="Use the Qwen and Jina llama-server pair")
+    provider.add_argument("--llama", action="store_true", help="Use llama-server for generation and retrieval")
+    parser.add_argument("--generator", choices=GENERATORS)
+    parser.add_argument("--application-budget", action="store_true", help="Separate llama-server trial at 800 tokens")
     parser.add_argument("--gpu", action="store_true", help="Offload generation to a local GPU")
     parser.add_argument("--models", type=Path, help="Select R5 with the pinned CPU retrieval models")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--embedding", choices=EMBEDDERS)
+    parser.add_argument("--qwen-reranker", action="store_true", help="Use Qwen3 instead of TinyBERT")
     args = parser.parse_args()
+    if (args.embedding or args.qwen_reranker) and not args.llama:
+        parser.error("--embedding and --qwen-reranker require --llama")
+    if (args.generator or args.application_budget) and not args.llama:
+        parser.error("--generator and --application-budget require --llama")
+    limit = 800 if args.application_budget else OUTPUT_LIMIT
     data = load_benchmark()
     if args.llama:
-        from examples.benchmark_models import TinyBERT
-        if not args.models or args.gpu:
-            parser.error("--llama requires --models for TinyBERT. Configure GPU use on the servers.")
-        models = Models(JinaEmbedder(), TinyBERT(args.models))
-        generator = QwenGenerator(OUTPUT_LIMIT)
-        identity = {"model": QWEN.filename, "sha256": QWEN.sha256, "provider": "llama.cpp",
+        if args.gpu:
+            parser.error("Configure GPU use on the servers with --llama")
+        models = llama_models(args, parser)
+        weights = GENERATORS[args.generator or "llama.cpp"]
+        generator = QwenGenerator(limit, weights=weights)
+        identity = {"model": weights.filename, "sha256": weights.sha256, "provider": "llama.cpp",
                     "embedding": models.embedder.profile.metadata(), "reranker": models.reranker.metadata()}
     else:
         models = cpu_models(args.models) if args.models else None
@@ -123,7 +131,7 @@ def main():
     config = {"dataset": DIGEST, "strategy": "R5" if models else "R0",
               "prompt": PROMPT_VERSION, "prompt_digest": digest(SYSTEM_PROMPT),
               **identity, "seed": 42,
-              "output_limit": OUTPUT_LIMIT, "context": CONTEXT, "format": "constrained-claims-v1"}
+              "output_limit": limit, "context": CONTEXT, "format": "constrained-claims-v1"}
     with TemporaryDirectory() as root, scratch_database(os.environ["INTELLIREPO_TEST_DSN"]) as db:
         retry = Path(root) / "retry"
         create_repository(retry, include_decoy=True)

@@ -7,9 +7,10 @@ import os
 from pathlib import Path
 
 from examples.retrieval_models import fixture_models
+from ..llama import EMBEDDERS
 from .benchmark import load_benchmark
 from .metrics import MEASURES, scores, summarize
-from .runner import evaluate
+from .runner import evaluate, llama_models
 
 
 def compare(previous, current, cases):
@@ -45,27 +46,26 @@ def main():
     suite.add_argument("--click", type=Path, help="Local Git repository with both pinned Click tags")
     suite.add_argument("--retry-only", action="store_true", help="Run the 14 development fixture cases only")
     parser.add_argument("--models", type=Path, help="Verified ONNX model directory. Defaults to test doubles.")
-    parser.add_argument("--llama", action="store_true", help="Use Jina via llama-server and TinyBERT from --models")
+    parser.add_argument("--llama", action="store_true", help="Use Jina via llama-server with TinyBERT or Qwen3 reranking")
     parser.add_argument("--trace", type=Path, help="New private JSONL file including the retrieved excerpts")
     parser.add_argument("--output", type=Path, required=True, help="New JSON report")
     parser.add_argument("--baseline", type=Path)
+    parser.add_argument("--embedding", choices=EMBEDDERS)
+    parser.add_argument("--qwen-reranker", action="store_true", help="Use Qwen3 instead of TinyBERT")
     args = parser.parse_args()
+    if (args.embedding or args.qwen_reranker) and not args.llama:
+        parser.error("--embedding and --qwen-reranker require --llama")
     if not (dsn := os.getenv("INTELLIREPO_TEST_DSN")):
         parser.error("Set INTELLIREPO_TEST_DSN to a disposable PostgreSQL database with pgvector")
     if args.llama:
-        if not args.models:
-            parser.error("--llama needs --models for the R4/R5 reranker")
-        from examples.benchmark_models import TinyBERT
-        from ..llama import JinaEmbedder
-        from ..retrieval_config import Models
-        models = Models(JinaEmbedder(), TinyBERT(args.models))
+        models = llama_models(args, parser)
     elif args.models:
         from examples.benchmark_models import cpu_models
         models = cpu_models(args.models)
     else:
         models = fixture_models()
     with private_file(args.output) as output, (private_file(args.trace) if args.trace else nullcontext()) as trace:
-        report = evaluate(dsn, args.click, models, trace=trace, fixture=not args.models)
+        report = evaluate(dsn, args.click, models, trace=trace, fixture=not (args.models or args.llama))
         json.dump(report, output, separators=(",", ":"))
         output.write("\n")
     cases = {case.id: case for case in load_benchmark().cases}
