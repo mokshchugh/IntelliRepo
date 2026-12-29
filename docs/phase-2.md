@@ -25,13 +25,13 @@ The operator configures a server-side catalog of local checkouts classified as `
 
 ## 2.2 Workspace
 
-Enter the bearer token in the sidebar and select an accessible repository.
+Enter the token on the sign-in screen, select **Sign in**, then choose an accessible repository in the sidebar. **Overview** lists the available revisions and provides guided searches. See the [dashboard guide](setup-and-operations.md#operate-the-dashboard) for the complete workflow.
 
 1. **Investigate** selects a revision, history, or comparison, runs a question, and labels the resolved evidence. The evidence picker shows the origins and lexical rank. **Open source or diff** rechecks access and opens the underlying excerpt through the API.
-2. **Index** shows the most recent publication and job records. Managers can preview indexing scope and queue a refresh. Reopen the tab or select a job again to refresh its state.
+2. **Index** shows the most recent publication and job records. Managers can preview indexing scope and queue a refresh. Select **Refresh status** to reload the job state.
 3. **Saved** opens a response at its original revision and snapshot, including access-checked source and diff lookup. Use **Prepare export** to request a JSON download.
 
-The evaluation view belongs to Phase 4, when scored results are available.
+**Evaluation** displays the published Phase 4 benchmark results.
 
 ## 2.3 Saved answers and access
 

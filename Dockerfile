@@ -12,12 +12,16 @@ COPY requirements.txt .
 
 FROM base AS offline
 RUN --mount=from=wheelhouse,target=/wheelhouse pip install --no-index --find-links=/wheelhouse -r requirements.txt
+COPY .streamlit/config.toml .streamlit/config.toml
 COPY intellirepo intellirepo
 COPY examples examples
+RUN chmod 0644 examples/benchmark/*.json
 USER intellirepo
 
 FROM base AS online
 RUN --mount=type=cache,target=/root/.cache/pip pip install --timeout 60 --retries 5 -r requirements.txt
+COPY .streamlit/config.toml .streamlit/config.toml
 COPY intellirepo intellirepo
 COPY examples examples
+RUN chmod 0644 examples/benchmark/*.json
 USER intellirepo

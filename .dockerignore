@@ -6,3 +6,6 @@
 !examples/
 !examples/**
 **/__pycache__/
+
+!.streamlit/
+!.streamlit/config.toml

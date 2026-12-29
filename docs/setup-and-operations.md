@@ -80,7 +80,7 @@ Expect `{"status":"ready"}` from FastAPI and `ok` from Streamlit. If you changed
 | `worker` | Running | Claims queued jobs and publishes indexed snapshots |
 | `workspace` | Healthy | Serves the Streamlit dashboard and calls the API at `http://api:8000` |
 
-A successful bootstrap exit is normal. A healthy API means the database schema is available. The first publication may still be pending. Open the workspace, enter only the value of `INTELLIREPO_DEMO_TOKEN` in **Workspace access token**, choose **retry** and open **Index**. Wait for a numbered **Published snapshot**. Then try the [first investigation](#first-investigation).
+A successful bootstrap exit is normal. A healthy API means the database schema is available. The first publication may still be pending. Open the workspace, enter only the value of `INTELLIREPO_DEMO_TOKEN` in **Workspace access token**, select **Sign in**, choose **retry** and open **Index**. Wait for a numbered **Published snapshot**. Then try the [first investigation](#first-investigation).
 
 ### Already configured on this machine
 
@@ -247,13 +247,31 @@ The `ask` CLI needs an explicit `--model` to generate a draft. The API reads the
 
 ## Operate the dashboard
 
-Enter the **Workspace access token** in the sidebar without a `Bearer ` prefix or quotation marks. Choose a **Repository**. The list contains repositories this account can access. Changing the token or repository clears the current investigation and saved selection. The four navigation choices are **Investigate**, **Index**, **Saved** and **Evaluation**.
+Enter the **Workspace access token** on the sign-in screen without a `Bearer ` prefix or quotation marks. Select **Sign in**. Once the API accepts the token, the form disappears. Choose a **Repository** in the sidebar. Use **Sign out** to clear the session and return to the sign-in screen. The list contains repositories this account can access. Changing the token or repository clears the current investigation and saved selection. On a narrow screen, open the sidebar using the arrow at the top left.
+
+### Overview
+
+The sidebar selects the active repository and page. Only **Evaluation** uses the same public data for every repository.
+
+| Page | When to open it | What to do first |
+| --- | --- | --- |
+| Overview | You just signed in | Check **Search status**, then choose a starting question. |
+| Investigate | You need to understand code or a change | Choose the revisions and ask a question. |
+| Saved | You want to revisit a result | Select the question and date, then open the response. |
+| Index | Search is pending or a revision is missing | Check the latest job and the published snapshot. |
+| Evaluation | You want to compare search quality and speed | Pick a model pair and a group of benchmark questions. |
+
+**Ready** means the index has at least one searchable revision. It does not guarantee a running language model. **Pending** directs you to Index. **Branches & tags** counts the available Git references. **Published snapshot** identifies the searchable index build. The **Available revisions** table maps branch and tag names to short commit IDs. Two names can point to the same commit.
+
+The three starting cards open **Investigate** in the appropriate mode. On the bundled `retry` example they also fill in a suggested question and release. **Find code** and **Trace history** start at `v1.1`. **Compare releases** starts with `v1.0` and `v1.1`. You can edit the question before submitting. On other repositories, supply your own question.
+
+**Quick start.** Choose **Find code → Try example → Find evidence**. Scroll to **Review the evidence**. Select the entry for `transport/client.py` and choose **Open source or diff**. Look for `def should_retry`. The test file shows expected behavior, while the implementation shows how the application decides whether to retry. The first match can be the test.
 
 ### First investigation
 
 Use this exercise on the bundled `retry` repository in either setup.
 
-1. Open **Index**. Confirm a numbered **Published snapshot** and a published job. Switch back to **Investigate**.
+1. On **Overview**, confirm **Ready**. If pending, open **Index** and use **Refresh status** until a snapshot is published. Open **Investigate**.
 2. Choose **Snapshot**, revision **v1.0** and R0 if a strategy menu appears. Enter `Where is should_retry implemented?` and press **Find evidence**.
 3. Under **Passage or change**, find `client.py`. Press **Open source or diff**. The old guard permits one retry after a timeout without a method allowlist.
 4. Switch to **v1.1** and press **Find evidence** again. Open `transport/client.py`. The function moved, and the guard now requires the first attempt and either GET or HEAD. Open the passage in `test_client.py` containing the POST assertion.
@@ -268,10 +286,10 @@ Use this exercise on the bundled `retry` repository in either setup.
 | View | When to use it | Try this |
 | --- | --- | --- |
 | Snapshot | Inspect the tree at one revision | At `v1.1` ask where the retry policy is implemented. |
-| History | Trace a change through eligible ancestors | At `v1.1` ask when POST retries stopped and when the rationale was documented. Compare **reachable** with **first-parent**. |
+| History | Trace a change through eligible ancestors | At `v1.1` ask when POST retries stopped and when the rationale was documented. Compare **Include merged branches** with **Mainline only**. |
 | Comparison | Inspect two endpoints and related changes | Compare `v1.0` with `v1.1` to see the guard change and file move. |
 
-**Reachable** includes eligible merged branches. **First-parent** follows the mainline of the selected branch. A feature’s first appearance and the merge that brings it to main can be different commits. The later `main` branch in this fixture restores POST retries, so pin the revision when checking a release.
+**Include merged branches** (reachable) includes eligible merged branches. **Mainline only** (first-parent) follows the mainline of the selected branch. A feature’s first appearance and the merge that brings it to main can be different commits. The later `main` branch in this fixture restores POST retries, so pin the revision when checking a release.
 
 **Choose retrieval separately from generation.** If only R0 is available the dashboard hides the **Retrieval** selector. The demo is working normally in that state.
 
@@ -288,7 +306,7 @@ R1–R3 need a matching vector index and embedder. R4–R5 also require a rerank
 
 **Read the evidence before generating.**
 
-- **Find evidence** runs the question. Changing a control alone can leave the previous result on screen. Submit again and check **Pinned revisions** before opening or saving anything.
+- **Find evidence** runs the question. The results header repeats the submitted question, scope and snapshot. Changing the scope hides mismatched results. After editing the question, submit again before opening or saving anything.
 - **Pinned revisions** shows the requested refs and resolved commit IDs. Read any coverage limitations alongside the result.
 - **Retrieval run** opens the trace, including the run key, candidate lists and packet metadata. Use it to understand why an item appeared. An item’s rank describes the retrieval ordering.
 - **Passage or change** selects an evidence ID, side, path and line range when available. The caption gives origins and may include a parent and rank. **Open source or diff** rechecks access and shows the underlying content and full commit ID. Evidence IDs such as `E2` belong to the current packet and can change after another search.
@@ -309,7 +327,7 @@ A generated answer may mix **Observed** facts from code or tests, **Documented**
 
 - **Published snapshot** is the last successfully published job ID. **Pending** means there is no publication yet. **Indexed files** counts indexed file occurrences across scope, so repeated paths at different revisions can contribute multiple times.
 - Managers can use **Preview scope** to inspect the registered refs and limits, then **Queue indexing** to request a new publication. A worker must be running to process it.
-- **Index job** shows the selected job’s state, error and plan or coverage. Reopen the tab or reselect a job to refresh. **Published coverage** describes the active snapshot.
+- **Index job** shows the selected job’s state, error and plan or coverage. Select **Refresh status** to fetch the latest state. Expand **Job details** for the full record. **Published coverage** describes the active snapshot.
 - A failed refresh leaves the previous publication readable. Inspect the error and correct the underlying issue before queueing another job.
 
 For B, after a successful new publication, run `python -m intellirepo build-retrieval retry --timeout 1800` in terminal 5 with the same model preset. Reload the dashboard. A new embedding profile needs its own index. Switching only the generator or reranker can reuse the current profile’s vectors.
@@ -328,7 +346,7 @@ This is a viewer for published experiments on the public retry and Click dataset
 
 1. Select **Embedding model and reranker**. Compare **Jina Code 0.5B · TinyBERT** with **Jina Code 0.5B · Qwen3-Reranker 0.6B** to isolate the reranking choice.
 2. Select **Split** and **Category**. **Held Out** has 30 Click cases, **Development** has 20 cases including all retry questions, and **All** has 50. Keep the filters identical when comparing two profiles.
-3. Read the R0–R5 table. Higher **Recall@5** means more required evidence groups appeared in the first five positions. Higher **MRR** means the first relevant result generally appeared earlier. **nDCG@10** rewards highly relevant evidence near the top. Lower **Median ms** and **p95 ms** mean faster typical and tail searches. Investigate any nonzero scope violations or invalid references.
+3. The summary cards show the number of questions, highest Recall@5 and fastest median time. Different methods can win on quality and speed. Expand **How to read the scores and search methods** for definitions. Read the R0–R5 table. Higher **Recall@5** means more required evidence groups appeared in the first five positions. Higher **MRR** means the first relevant result generally appeared earlier. **nDCG@10** rewards highly relevant evidence near the top. Lower **Median ms** and **p95 ms** mean faster typical and tail searches. Investigate any nonzero scope violations or invalid references.
 4. Use **Inspect case**, then **Inspect packet**. Each group column shows the first matching position or **Miss**. Expand **Reference facts, judgments and Git scope** for the expected evidence. **Model versions and indexing costs** shows the recorded configuration and build cost.
 5. Where available, use **Answer pilot → Generator and retrieval** to inspect claim quality, facts, citation support, declines and errors. These fixed ten-question samples ignore the retrieval filters above. The 1.5B embedding profiles have retrieval-only reports.
 

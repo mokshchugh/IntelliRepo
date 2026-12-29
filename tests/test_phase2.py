@@ -24,6 +24,76 @@ OTHER = "other-" + "c" * 32
 QUERY = {"revision": "v1.1", "question": "Where is should_retry implemented?"}
 
 
+@unittest.skipUnless(importlib.util.find_spec("streamlit"), "Install Streamlit")
+class WorkspaceSignInTests(unittest.TestCase):
+    def test_guided_comparison_keeps_results_scoped_to_the_search(self):
+        import httpx
+        from streamlit.testing.v1 import AppTest
+
+        refs = {"refs/tags/v1.0": "abc", "refs/tags/v1.1": "def"}
+        detail = {"refs": refs, "published_snapshot": 7}
+        result = {"limits": [], "revisions": [], "evidence": [], "finding": "First result"}
+        with patch("httpx.request") as backend:
+            backend.side_effect = lambda method, url, **kwargs: httpx.Response(
+                200, json=[{"name": "retry"}] if url.endswith("/repositories") else
+                result if method == "POST" else detail)
+            ui = AppTest.from_file(str(ROOT / "intellirepo" / "workspace.py"), default_timeout=15).run()
+            ui.text_input[0].set_value(OWNER)
+            ui.button[0].click().run()
+            self.assertEqual(ui.sidebar.radio[0].value, "Overview")
+            ui.button(key="start_comparison").click().run()
+            self.assertEqual(ui.sidebar.radio[0].value, "Investigate")
+            self.assertIn("POST", ui.text_input[0].value)
+            next(button for button in ui.button if button.label == "Find evidence").click().run()
+            body = backend.call_args.kwargs["json"]
+            self.assertEqual((body["view"], body["revision"], body["other"]), ("comparison", *refs))
+            self.assertTrue(any(text.value == "First result" for text in ui.text))
+            next(widget for widget in ui.selectbox if widget.label == "Before revision").set_value("refs/tags/v1.1").run()
+            self.assertFalse(ui.exception)
+            self.assertFalse(any(text.value == "First result" for text in ui.text))
+
+    def test_sign_in_sign_out_and_revocation(self):
+        import httpx
+        from streamlit.testing.v1 import AppTest
+
+        with patch("httpx.request") as backend:
+            ui = AppTest.from_file(str(ROOT / "intellirepo" / "workspace.py"), default_timeout=15).run()
+            backend.assert_not_called()
+            self.assertFalse(ui.radio)
+            self.assertFalse(ui.sidebar.text_input)
+            backend.return_value = httpx.Response(401)
+            ui.text_input[0].set_value("wrong")
+            ui.button[0].click().run()
+            self.assertTrue(ui.error)
+            self.assertFalse(ui.selectbox)
+
+            backend.side_effect = [httpx.Response(200, json=[{"name": "retry"}])] * 2 + [
+                httpx.Response(200, json={"refs": []})]
+            ui.text_input[0].set_value(OWNER)
+            ui.button[0].click().run()
+            self.assertFalse(ui.exception)
+            self.assertFalse(ui.text_input)
+            self.assertEqual(ui.radio[0].label, "Workspace")
+            ui.session_state["query_result"] = "private"
+            ui.sidebar.button[0].click().run()
+            self.assertNotIn("access_token", ui.session_state)
+            self.assertNotIn("query_result", ui.session_state)
+            self.assertEqual(ui.text_input[0].value, "")
+
+            backend.side_effect = None
+            backend.return_value = httpx.Response(200, json=[])
+            ui.text_input[0].set_value(READER)
+            ui.button[0].click().run()
+            self.assertTrue(ui.info)
+            self.assertFalse(ui.text_input)
+            backend.return_value = httpx.Response(401)
+            ui.run()
+            self.assertFalse(ui.exception)
+            self.assertTrue(ui.warning)
+            self.assertNotIn("access_token", ui.session_state)
+            self.assertEqual(ui.text_input[0].label, "Workspace access token")
+
+
 @unittest.skipUnless(HAS_DATABASE, "Install requirements.txt and set INTELLIREPO_TEST_DSN")
 class ApplicationTests(unittest.TestCase):
     def setUp(self):
@@ -260,7 +330,9 @@ class ApplicationTests(unittest.TestCase):
 
         with patch.dict(os.environ, {"INTELLIREPO_API_URL": "http://127.0.0.1:8000"}), patch("httpx.request", side_effect=backend):
             ui = AppTest.from_file(str(ROOT / "intellirepo" / "workspace.py"), default_timeout=15).run()
-            ui.sidebar.text_input[0].set_value(OWNER).run()
+            ui.text_input[0].set_value(OWNER)
+            ui.button[0].click().run()
+            ui.sidebar.radio[0].set_value("Investigate").run()
             revision = next(widget for widget in ui.selectbox if widget.label == "Revision")
             revision.set_value("refs/tags/v1.0").run()
             next(widget for widget in ui.text_input if widget.label == "Question").set_value(QUERY["question"])
